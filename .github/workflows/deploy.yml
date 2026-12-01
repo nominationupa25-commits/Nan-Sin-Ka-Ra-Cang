@@ -1,5 +1,4 @@
-name: Deploy Coming To You to GitHub Pages
-
+name: Deploy Coming To You to GitHub Page
 on:
   push:
     branches:
