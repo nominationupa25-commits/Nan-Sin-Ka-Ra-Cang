@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coming To You — Live Route & Delivery Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+  <!-- Top Header -->
+  <header class="bg-blue-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-white text-blue-700 p-1.5 rounded-lg font-bold text-lg">🚐</div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Coming To You</h1>
+          <p class="text-xs text-blue-100">Live Public Route Tracker</p>
+        </div>
+      </div>
+      <span id="liveBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-600 text-white">
+        Connecting...
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto p-4 space-y-4 pb-12">
+
+    <!-- 1. Coming or Not Status Banner -->
+    <section id="statusCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Driver Status</span>
+        <span id="lastUpdated" class="text-xs text-slate-400">Just now</span>
+      </div>
+      <div id="comingBanner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold text-base flex items-center gap-2">
+        ⏳ Waiting for driver to start trip...
+      </div>
+
+      <!-- Current Place & Next Stop -->
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+          <p class="text-xs text-slate-500">📍 Driver Is At</p>
+          <p id="currentLoc" class="font-bold text-sm text-slate-800 mt-0.5">—</p>
+        </div>
+        <div class="bg-blue-50 p-3 rounded-xl border border-blue-100">
+          <p class="text-xs text-blue-600">🏠 Heading Next To</p>
+          <p id="nextStopName" class="font-bold text-sm text-blue-900 mt-0.5">—</p>
+        </div>
+      </div>
+
+      <!-- ETA & Distance -->
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl">
+          <span>🕒</span>
+          <div>
+            <p class="text-[11px] text-slate-500">Est. Arrival</p>
+            <p id="etaText" class="font-bold text-sm">-- min</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl">
+          <span>📏</span>
+          <div>
+            <p class="text-[11px] text-slate-500">Distance</p>
+            <p id="distText" class="font-bold text-sm">-- mi</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Live Auto-Updating Notification Messages -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-bold text-sm text-slate-700 flex items-center gap-1.5">
+          🔔 Live Updates & Notifications
+        </h2>
+        <span class="text-[11px] text-emerald-600 font-medium">● Auto-updating</span>
+      </div>
+      <div id="notificationList" class="space-y-2 max-h-40 overflow-y-auto text-sm">
+        <p class="text-slate-400 text-xs">Loading updates...</p>
+      </div>
+    </section>
+
+    <!-- 3. Live Driver Map -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-4 py-2.5 border-b border-slate-100 flex justify-between items-center">
+        <h2 class="font-bold text-sm text-slate-700">🗺️ Live Driver Location</h2>
+        <span id="driverLabel" class="text-xs text-slate-500">Driver 1</span>
+      </div>
+      <div id="map" class="h-56 w-full z-10"></div>
+    </section>
+
+    <!-- 4. Direct Route & Stop Order (No Search Needed) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+      <h2 class="font-bold text-sm text-slate-700 mb-3">📋 Today's Stop Order (Where Driver Is Going)</h2>
+      <div id="stopsList" class="space-y-2.5">
+        <p class="text-slate-400 text-xs">Loading route...</p>
+      </div>
+    </section>
+
+    <footer class="text-center pt-2">
+      <a href="driver.html" class="text-xs text-slate-400 hover:text-blue-600 underline">Driver Login</a>
+    </footer>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Initialize Map
+    const map = L.map('map').setView([39.8283, -98.5795], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+    let driverMarker = null;
+
+    function renderTripState(state) {
+      if (!state) return;
+      document.getElementById('driverLabel').textContent = state.driver_name || 'Driver';
+      document.getElementById('currentLoc').textContent = state.current_location_text || 'On Route';
+      document.getElementById('etaText').textContent = `${state.eta_minutes || 0} min`;
+      document.getElementById('distText').textContent = `${state.distance_miles || 0} mi`;
+      document.getElementById('lastUpdated').textContent = new Date(state.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const badge = document.getElementById('liveBadge');
+      const banner = document.getElementById('comingBanner');
+
+      if (state.status === 'active') {
+        badge.textContent = '● LIVE';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500 text-white animate-pulse';
+        banner.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold text-sm';
+        banner.innerHTML = `🚐 <span>Driver is ON THE WAY! (${state.latest_notification})</span>`;
+      } else if (state.status === 'paused') {
+        badge.textContent = 'PAUSED';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500 text-white';
+        banner.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold text-sm';
+        banner.innerHTML = `⏸️ <span>Trip Temporarily Paused — ${state.latest_notification}</span>`;
+      } else if (state.status === 'completed') {
+        badge.textContent = 'FINISHED';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500 text-white';
+        banner.className = 'p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-semibold text-sm';
+        banner.innerHTML = `✅ <span>All stops for today are completed!</span>`;
+      } else {
+        badge.textContent = 'STANDBY';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-600 text-white';
+        banner.className = 'p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm';
+        banner.innerHTML = `🛑 <span>Not Coming Yet — Driver has not started the trip.</span>`;
+      }
+
+      if (state.lat && state.lng) {
+        const coords = [state.lat, state.lng];
+        if (!driverMarker) {
+          driverMarker = L.marker(coords).addTo(map).bindPopup('🚐 Driver Current Location');
+        } else {
+          driverMarker.setLatLng(coords);
+        }
+        map.setView(coords, 14);
+      }
+    }
+
+    function renderStops(stops) {
+      const container = document.getElementById('stopsList');
+      const nextStop = stops.find(s => s.status === 'next') || stops.find(s => s.status === 'waiting');
+      document.getElementById('nextStopName').textContent = nextStop ? nextStop.house_name : 'None Remaining';
+
+      if (!stops.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400">No stops scheduled yet.</p>';
+        return;
+      }
+
+      container.innerHTML = stops.map((stop, idx) => {
+        let badgeHtml = '';
+        let cardStyle = 'bg-slate-50 border-slate-200';
+        if (stop.status === 'completed') {
+          badgeHtml = '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">✓ Arrived / Done</span>';
+          cardStyle = 'bg-emerald-50/50 border-emerald-200 opacity-80';
+        } else if (nextStop && stop.id === nextStop.id) {
+          badgeHtml = '<span class="text-xs font-bold text-white bg-blue-600 px-2 py-0.5 rounded-full animate-pulse">🚐 Coming Next</span>';
+          cardStyle = 'bg-blue-50 border-blue-400 ring-1 ring-blue-300';
+        } else {
+          badgeHtml = '<span class="text-xs font-medium text-slate-500 bg-slate-200 px-2 py-0.5 rounded-full">After This</span>';
+        }
+
+        return `
+          <div class="p-3 rounded-xl border ${cardStyle} flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                <span class="font-bold text-sm text-slate-800">${stop.house_name}</span>
+              </div>
+              <p class="text-xs text-slate-500 ml-8">${stop.address}</p>
+              ${stop.note ? `<p class="text-[11px] text-slate-400 ml-8 italic">Note: ${stop.note}</p>` : ''}
+            </div>
+            <div class="shrink-0">${badgeHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderNotifications(items) {
+      const list = document.getElementById('notificationList');
+      if (!items.length) {
+        list.innerHTML = '<p class="text-xs text-slate-400">No notifications yet.</p>';
+        return;
+      }
+      list.innerHTML = items.map(n => `
+        <div class="p-2.5 rounded-lg bg-blue-50/70 border border-blue-100 flex justify-between items-start gap-2">
+          <span class="text-xs text-slate-800 font-medium">${n.message}</span>
+          <span class="text-[10px] text-slate-400 shrink-0">${new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+        </div>
+      `).join('');
+    }
+
+    async function loadInitialData() {
+      const { data: state } = await db.from('trip_state').select('*').eq('id', 1).single();
+      renderTripState(state);
+
+      const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
+      renderStops(stops || []);
+
+      const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(10);
+      renderNotifications(notifs || []);
+    }
+
+    // Subscribe to Realtime Changes (Automatic Updates without Refresh)
+    db.channel('public-live-board')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_state' }, payload => {
+        renderTripState(payload.new);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'stops' }, async () => {
+        const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
+        renderStops(stops || []);
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, async () => {
+        const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(10);
+        renderNotifications(notifs || []);
+      })
+      .subscribe();
+
+    loadInitialData();
+  </script>
+</body>
+</html>
