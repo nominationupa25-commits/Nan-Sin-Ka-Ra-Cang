@@ -461,7 +461,7 @@
     async function resetAllStops() {
       if (!confirm('Delete all stops for a fresh route?')) return;
       await db.from('stops').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await db.from('trip_state').update({ status: 'not_started', current_location_text: 'Depot', eta_minutes: 0, distance_miles: 0 }).eq('id', 1);
+      await db.from('trip_state').update({ status: 'not_started', current_location_text: 'Biakinn', eta_minutes: 0, distance_miles: 0 }).eq('id', 1);
       await loadDriverStops();
     }
 
