@@ -39,33 +39,39 @@
       <button id="logoutBtn" class="text-xs bg-blue-800 px-3 py-1.5 rounded-lg">Logout</button>
     </header>
 
-    <!-- Trip Controls -->
+    <!-- Live Automatic OSRM Routing Status -->
     <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-600">🛰️ Auto GPS + OSRM Routing</span>
+        <span id="gpsStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Waiting for GPS...</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-center">
+        <div>
+          <p class="text-[10px] text-slate-500">Next House</p>
+          <p id="liveNextStop" class="font-bold text-xs text-slate-800 truncate">—</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-500">Auto ETA</p>
+          <p id="liveAutoEta" class="font-bold text-xs text-blue-700">-- min</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-500">Road Dist</p>
+          <p id="liveAutoDist" class="font-bold text-xs text-blue-700">-- mi</p>
+        </div>
+      </div>
+
       <div class="grid grid-cols-3 gap-2">
         <button onclick="setTripStatus('active')" class="bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">▶ Start Trip</button>
         <button onclick="setTripStatus('paused')" class="bg-amber-500 text-white font-bold py-2.5 rounded-xl text-xs">⏸ Pause</button>
         <button onclick="markNextArrived()" class="bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs">✓ Arrived Stop</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <div>
-          <label class="text-[11px] text-slate-500">Current Street / Area</label>
-          <input id="locInput" type="text" placeholder="e.g. Main Street" class="w-full border rounded-lg px-2.5 py-1.5 text-xs" />
-        </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <div>
-            <label class="text-[11px] text-slate-500">ETA (min)</label>
-            <input id="etaInput" type="number" value="8" class="w-full border rounded-lg px-2 py-1.5 text-xs" />
-          </div>
-          <div>
-            <label class="text-[11px] text-slate-500">Dist (mi)</label>
-            <input id="distInput" type="number" step="0.1" value="2.4" class="w-full border rounded-lg px-2 py-1.5 text-xs" />
-          </div>
-        </div>
+      <!-- Optional Manual Street Label Override -->
+      <div class="flex gap-2 pt-1">
+        <input id="locInput" type="text" placeholder="Optional street label (auto-filled by GPS)" class="flex-1 border rounded-xl px-3 py-2 text-xs" />
+        <button onclick="updateStreetLabel()" class="bg-slate-800 text-white px-3 py-2 rounded-xl text-xs font-semibold">Set Street</button>
       </div>
-      <button onclick="updateLocationInfo()" class="w-full bg-slate-800 text-white py-2 rounded-xl text-xs font-semibold">
-        Update Location, ETA & Share GPS
-      </button>
     </section>
 
     <!-- Send Instant Notification Message -->
@@ -77,13 +83,16 @@
       </div>
     </section>
 
-    <!-- Add House / Stop -->
+    <!-- Add House / Stop (Auto-Geocoded via OpenStreetMap) -->
     <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2.5">
-      <h2 class="font-bold text-sm">➕ Add House / Stop</h2>
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-sm">➕ Add House / Stop</h2>
+        <span class="text-[11px] text-slate-400">Auto-finds map coordinates</span>
+      </div>
       <input id="houseName" type="text" placeholder="House / Owner Name (e.g. Smith House)" class="w-full border rounded-xl px-3 py-2 text-xs" />
-      <input id="houseAddr" type="text" placeholder="Address (e.g. 123 Maple Rd)" class="w-full border rounded-xl px-3 py-2 text-xs" />
+      <input id="houseAddr" type="text" placeholder="Full Street Address (e.g. 123 Maple Rd, Austin, TX)" class="w-full border rounded-xl px-3 py-2 text-xs" />
       <input id="houseNote" type="text" placeholder="Optional Note (e.g. Leave at front door)" class="w-full border rounded-xl px-3 py-2 text-xs" />
-      <button onclick="addStop()" class="w-full bg-blue-600 text-white font-bold py-2 rounded-xl text-xs">Save Stop</button>
+      <button id="saveStopBtn" onclick="addStop()" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs">Save Stop & Pin Location</button>
     </section>
 
     <!-- Manage Today's Stops -->
@@ -97,10 +106,14 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     let gpsWatchId = null;
+    let lastGpsPos = null;
+    let lastOsrmCallTime = 0;
+    let cachedStops = [];
 
     async function checkAuth() {
       const { data: { session } } = await db.auth.getSession();
@@ -108,7 +121,7 @@
         document.getElementById('loginView').classList.add('hidden');
         document.getElementById('dashboardView').classList.remove('hidden');
         document.getElementById('driverEmailLabel').textContent = session.user.email;
-        loadDriverStops();
+        await loadDriverStops();
         startGpsTracking();
       } else {
         document.getElementById('loginView').classList.remove('hidden');
@@ -136,16 +149,89 @@
       checkAuth();
     });
 
-    function startGpsTracking() {
-      if ('geolocation' in navigator) {
-        gpsWatchId = navigator.geolocation.watchPosition(async (pos) => {
-          await db.from('trip_state').update({
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            updated_at: new Date().toISOString()
-          }).eq('id', 1);
-        }, null, { enableHighAccuracy: true });
+    // Calculate Road Distance & ETA via OSRM + Reverse Geocode Current Street
+    async function recalculateOsrmAndSync(lat, lng, force = false) {
+      const now = Date.now();
+      // Throttle OSRM & Nominatim calls to once every 15 seconds unless forced (e.g., on Arrived/Reorder)
+      if (!force && now - lastOsrmCallTime < 15000) {
+        await db.from('trip_state').update({ lat, lng, updated_at: new Date().toISOString() }).eq('id', 1);
+        return;
       }
+      lastOsrmCallTime = now;
+
+      const nextStop = cachedStops.find(s => s.status !== 'completed');
+      document.getElementById('liveNextStop').textContent = nextStop ? nextStop.house_name : 'Done';
+
+      let eta_minutes = 0;
+      let distance_miles = 0.0;
+      let current_location_text = null;
+
+      // 1. OSRM Driving Route Calculation to Next Stop
+      if (nextStop && nextStop.lat && nextStop.lng) {
+        try {
+          const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${lng},${lat};${nextStop.lng},${nextStop.lat}?overview=false`;
+          const res = await fetch(osrmUrl);
+          const data = await res.json();
+          if (data.routes && data.routes[0]) {
+            const route = data.routes[0];
+            eta_minutes = Math.max(1, Math.round(route.duration / 60));
+            distance_miles = Number((route.distance * 0.000621371).toFixed(1));
+          }
+        } catch (err) {
+          console.warn('OSRM routing error:', err);
+        }
+      }
+
+      // 2. Reverse Geocode Driver's Current Street via OpenStreetMap Nominatim
+      try {
+        const revUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
+        const revRes = await fetch(revUrl);
+        const revData = await revRes.json();
+        if (revData && revData.address) {
+          current_location_text = revData.address.road || revData.address.neighbourhood || revData.address.suburb || 'On Route';
+          document.getElementById('locInput').placeholder = `Auto: ${current_location_text}`;
+        }
+      } catch (err) {
+        console.warn('Reverse geocode skipped:', err);
+      }
+
+      document.getElementById('liveAutoEta').textContent = `${eta_minutes} min`;
+      document.getElementById('liveAutoDist').textContent = `${distance_miles} mi`;
+
+      const updatePayload = {
+        lat,
+        lng,
+        eta_minutes,
+        distance_miles,
+        updated_at: new Date().toISOString()
+      };
+      if (current_location_text && !document.getElementById('locInput').value.trim()) {
+        updatePayload.current_location_text = current_location_text;
+      }
+
+      await db.from('trip_state').update(updatePayload).eq('id', 1);
+    }
+
+    function startGpsTracking() {
+      if (!('geolocation' in navigator)) {
+        document.getElementById('gpsStatusBadge').textContent = 'GPS Not Supported';
+        return;
+      }
+      gpsWatchId = navigator.geolocation.watchPosition(
+        async (pos) => {
+          lastGpsPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          const badge = document.getElementById('gpsStatusBadge');
+          badge.textContent = '● Live GPS + OSRM Active';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, false);
+        },
+        (err) => {
+          const badge = document.getElementById('gpsStatusBadge');
+          badge.textContent = 'GPS Permission Needed';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700';
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      );
     }
 
     async function postNotification(msg) {
@@ -161,19 +247,14 @@
       };
       await db.from('trip_state').update({ status, updated_at: new Date().toISOString() }).eq('id', 1);
       await postNotification(msgMap[status]);
+      if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
     }
 
-    async function updateLocationInfo() {
-      const current_location_text = document.getElementById('locInput').value || 'On Route';
-      const eta_minutes = parseInt(document.getElementById('etaInput').value || '0', 10);
-      const distance_miles = parseFloat(document.getElementById('distInput').value || '0');
-      await db.from('trip_state').update({
-        current_location_text,
-        eta_minutes,
-        distance_miles,
-        updated_at: new Date().toISOString()
-      }).eq('id', 1);
-      await postNotification(`📍 Driver is at ${current_location_text} (ETA: ${eta_minutes} min)`);
+    async function updateStreetLabel() {
+      const text = document.getElementById('locInput').value.trim();
+      if (!text) return;
+      await db.from('trip_state').update({ current_location_text: text, updated_at: new Date().toISOString() }).eq('id', 1);
+      await postNotification(`📍 Driver is now near ${text}`);
     }
 
     async function sendCustomNotification() {
@@ -183,73 +264,112 @@
       input.value = '';
     }
 
+    // Geocode address using OpenStreetMap Nominatim when adding a stop
+    async function geocodeAddress(address) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.length > 0) {
+          return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+        }
+      } catch (e) {
+        console.warn('Geocoding failed:', e);
+      }
+      return { lat: null, lng: null };
+    }
+
     async function addStop() {
       const house_name = document.getElementById('houseName').value.trim();
       const address = document.getElementById('houseAddr').value.trim();
       const note = document.getElementById('houseNote').value.trim();
-      if (!house_name || !address) return alert('Enter house name and address');
+      if (!house_name || !address) return alert('Enter house name and full address');
+
+      const btn = document.getElementById('saveStopBtn');
+      btn.disabled = true;
+      btn.textContent = 'Finding Address on Map...';
+
+      const coords = await geocodeAddress(address);
+      if (!coords.lat) {
+        alert('Could not pinpoint that exact street address on OpenStreetMap—stop saved, but include City & State for automatic OSRM ETA.');
+      }
 
       const { data: existing } = await db.from('stops').select('stop_order').order('stop_order', { ascending: false }).limit(1);
       const nextOrder = existing && existing.length ? existing[0].stop_order + 1 : 1;
 
-      await db.from('stops').insert({ house_name, address, note, stop_order: nextOrder, status: 'waiting' });
+      await db.from('stops').insert({
+        house_name,
+        address,
+        note,
+        stop_order: nextOrder,
+        status: 'waiting',
+        lat: coords.lat,
+        lng: coords.lng
+      });
+
       document.getElementById('houseName').value = '';
       document.getElementById('houseAddr').value = '';
       document.getElementById('houseNote').value = '';
-      loadDriverStops();
+      btn.disabled = false;
+      btn.textContent = 'Save Stop & Pin Location';
+
+      await loadDriverStops();
+      if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
     }
 
     async function markNextArrived() {
-      const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
-      const current = stops.find(s => s.status !== 'completed');
+      const current = cachedStops.find(s => s.status !== 'completed');
       if (!current) return alert('No pending stops!');
 
       await db.from('stops').update({ status: 'completed', completed_at: new Date().toISOString() }).eq('id', current.id);
-      const remaining = stops.filter(s => s.id !== current.id && s.status !== 'completed');
+      await loadDriverStops();
 
+      const remaining = cachedStops.filter(s => s.status !== 'completed');
       if (remaining.length > 0) {
         await db.from('trip_state').update({
           current_location_text: current.house_name,
           updated_at: new Date().toISOString()
         }).eq('id', 1);
         await postNotification(`✅ Arrived at ${current.house_name}. Heading next to ${remaining[0].house_name}!`);
+        if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
       } else {
         await setTripStatus('completed');
       }
-      loadDriverStops();
     }
 
     async function moveStop(index, direction) {
-      const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
       const targetIndex = index + direction;
-      if (targetIndex < 0 || targetIndex >= stops.length) return;
+      if (targetIndex < 0 || targetIndex >= cachedStops.length) return;
 
-      const a = stops[index];
-      const b = stops[targetIndex];
+      const a = cachedStops[index];
+      const b = cachedStops[targetIndex];
       await db.from('stops').update({ stop_order: b.stop_order }).eq('id', a.id);
       await db.from('stops').update({ stop_order: a.stop_order }).eq('id', b.id);
-      loadDriverStops();
+      await loadDriverStops();
+      if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
     }
 
     async function deleteStop(id) {
       await db.from('stops').delete().eq('id', id);
-      loadDriverStops();
+      await loadDriverStops();
+      if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
     }
 
     async function resetAllStops() {
       if (!confirm('Delete all stops for a fresh route?')) return;
       await db.from('stops').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await db.from('trip_state').update({ status: 'not_started', current_location_text: 'Depot' }).eq('id', 1);
-      loadDriverStops();
+      await db.from('trip_state').update({ status: 'not_started', current_location_text: 'Depot', eta_minutes: 0, distance_miles: 0 }).eq('id', 1);
+      await loadDriverStops();
     }
 
     async function loadDriverStops() {
       const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
+      cachedStops = stops || [];
       const list = document.getElementById('driverStopsList');
-      list.innerHTML = (stops || []).map((s, i) => `
+      list.innerHTML = cachedStops.map((s, i) => `
         <div class="p-2.5 border rounded-xl flex items-center justify-between text-xs ${s.status === 'completed' ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50'}">
           <div>
-            <span class="font-bold">${i + 1}. ${s.house_name}</span>
+            <span class="font-bold">${i + 1}. ${s.house_name} ${s.lat ? '📍' : '⚠️'}</span>
             <span class="text-slate-500 block">${s.address}</span>
           </div>
           <div class="flex items-center gap-1">
