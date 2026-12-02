@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Driver App — NAN SINAH KAN RA CANG</title>
+  <title> NAN SINAH KAN RA CANG</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -22,7 +22,7 @@
     <div id="loginView" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 px-5 py-8">
       <div class="pt-4 text-center">
         <div class="w-20 h-20 bg-blue-600 text-white rounded-3xl mx-auto flex items-center justify-center text-4xl shadow-lg border-2 border-white">
-          🚐
+          🚐 🚗
         </div>
         <h1 class="font-extrabold text-2xl text-slate-900 mt-4 tracking-tight">NAN SINAH KAN RA CANG</h1>
         <p class="text-sm font-semibold text-slate-600 mt-1">Driver Login</p>
@@ -44,7 +44,7 @@
       </form>
 
       <div class="text-center pb-2">
-        <a href="index.html?view=public" class="inline-block py-2 px-4 text-sm font-bold text-blue-700 underline">← Open Public Viewer Page</a>
+        <a href="index.html?view=public" class="inline-block py-2 px-4 text-sm font-bold text-blue-700 underline">← Open Mipi Zohnak </a>
       </div>
     </div>
 
@@ -208,8 +208,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let gpsWatchId = null;
