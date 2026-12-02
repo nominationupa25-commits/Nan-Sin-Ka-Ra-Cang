@@ -3,121 +3,158 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coming To You — Live Route & Delivery Tracker</title>
+  <title>Coming To You — Live Route & Delivery Tracking</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+<body class="bg-slate-200 text-slate-800 min-h-screen font-sans flex justify-center">
 
-  <!-- Top Header -->
-  <header class="bg-blue-700 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+  <!-- Mobile App Frame -->
+  <div class="w-full max-w-md bg-slate-50 min-h-screen shadow-2xl flex flex-col justify-between border-x border-slate-300">
+
+    <!-- Top App Header -->
+    <header class="bg-gradient-to-r from-blue-700 to-blue-600 text-white px-4 py-3.5 shadow flex items-center justify-between sticky top-0 z-30">
       <div class="flex items-center gap-2.5">
-        <div class="bg-white text-blue-700 p-1.5 rounded-lg font-bold text-lg">🚐</div>
+        <div class="w-9 h-9 rounded-xl bg-white text-blue-700 flex items-center justify-center text-xl shadow-sm">🚐</div>
         <div>
-          <h1 class="font-bold text-lg leading-tight">Coming To You</h1>
-          <p class="text-xs text-blue-100">Live Public Route Tracker</p>
+          <h1 class="font-extrabold text-base tracking-tight leading-none">Coming To You</h1>
+          <p class="text-[11px] text-blue-100 mt-0.5">Live Pickup & Delivery Tracking</p>
         </div>
       </div>
-      <span id="liveBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-600 text-white">
+      <span id="liveBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-900/60 text-white">
         Connecting...
       </span>
-    </div>
-  </header>
+    </header>
 
-  <main class="max-w-lg mx-auto p-4 space-y-4 pb-12">
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 p-4 space-y-4 overflow-y-auto pb-24">
 
-    <!-- 1. Coming or Not Status Banner -->
-    <section id="statusCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Driver Status</span>
-        <span id="lastUpdated" class="text-xs text-slate-400">Just now</span>
-      </div>
-      <div id="comingBanner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold text-sm flex items-center gap-2">
-        ⏳ Waiting for driver to start trip...
-      </div>
-
-      <!-- Current Place & Next Stop -->
-      <div class="grid grid-cols-2 gap-3 mt-3">
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-          <p class="text-xs text-slate-500">📍 Driver Is At</p>
-          <p id="currentLoc" class="font-bold text-sm text-slate-800 mt-0.5">—</p>
+      <!-- Active Stop Title Banner (Like "Smith House" in Mockup) -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🏠</span>
+            <div>
+              <p class="text-[11px] uppercase font-bold tracking-wider text-slate-400">Next Destination</p>
+              <h2 id="nextStopTitle" class="text-xl font-extrabold text-slate-900">Waiting for Route...</h2>
+            </div>
+          </div>
+          <span id="lastUpdated" class="text-[11px] text-slate-400">--:--</span>
         </div>
-        <div class="bg-blue-50 p-3 rounded-xl border border-blue-100">
-          <p class="text-xs text-blue-600">🏠 Heading Next To</p>
-          <p id="nextStopName" class="font-bold text-sm text-blue-900 mt-0.5">—</p>
+
+        <!-- Live Auto-Updating Notification Pill -->
+        <div id="comingBanner" class="mt-3 px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex items-center gap-2">
+          ⏳ Waiting for driver to start trip...
         </div>
       </div>
 
-      <!-- Automatic Road ETA & Distance -->
-      <div class="grid grid-cols-2 gap-3 mt-3">
-        <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
-          <span>🕒</span>
-          <div>
-            <p class="text-[11px] text-slate-500">Auto Road ETA</p>
-            <p id="etaText" class="font-bold text-sm text-blue-700">-- min</p>
+      <!-- 3-STEP STATUS + ARRIVED CARD (Exact Match to Mockup Screen 6) -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="relative pl-8 space-y-5 before:content-[''] before:absolute before:left-3.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200">
+
+          <!-- STEP 1: Current Place -->
+          <div class="relative">
+            <div id="step1Icon" class="absolute -left-8 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shadow">
+              ✓
+            </div>
+            <p class="text-xs font-extrabold text-slate-800">STEP 1 – Current Place</p>
+            <p id="step1Text" class="text-xs text-slate-600 mt-0.5">Driver is at Depot / Starting Point</p>
+            <span id="step1Tag" class="inline-block text-[11px] font-semibold text-emerald-600 mt-0.5">(Live Location)</span>
+          </div>
+
+          <!-- STEP 2: After This -->
+          <div class="relative">
+            <div id="step2Icon" class="absolute -left-8 w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold ring-4 ring-blue-100">
+              ◉
+            </div>
+            <p class="text-xs font-extrabold text-blue-700">STEP 2 – After This</p>
+            <p id="step2Text" class="text-xs text-slate-600 mt-0.5">Next stops on today's route are lined up below.</p>
+          </div>
+
+          <!-- STEP 3: Coming to You -->
+          <div class="relative">
+            <div id="step3Icon" class="absolute -left-8 w-7 h-7 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-bold">
+              🚐
+            </div>
+            <p id="step3Title" class="text-xs font-extrabold text-slate-500">STEP 3 – Coming to You</p>
+            <p id="step3Text" class="text-xs text-slate-500 mt-0.5">We are coming to your house when your stop turns blue.</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
-          <span>🛣️</span>
-          <div>
-            <p class="text-[11px] text-slate-500">Road Distance</p>
-            <p id="distText" class="font-bold text-sm text-blue-700">-- mi</p>
+
+        <!-- Estimated Arrival & Distance Row (Mockup Bottom Cards) -->
+        <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-slate-100">
+          <div class="flex items-center gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-sm">🕒</div>
+            <div>
+              <p class="text-[11px] text-slate-500">Estimated Arrival</p>
+              <p id="etaText" class="text-sm font-extrabold text-slate-800">About -- min</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+            <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-sm">📍</div>
+            <div>
+              <p class="text-[11px] text-slate-500">Distance</p>
+              <p id="distText" class="text-sm font-extrabold text-slate-800">-- miles</p>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- 2. Live Auto-Updating Notification Messages -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="font-bold text-sm text-slate-700 flex items-center gap-1.5">
-          🔔 Live Updates & Notifications
-        </h2>
-        <span class="text-[11px] text-emerald-600 font-medium">● Auto-updating</span>
-      </div>
-      <div id="notificationList" class="space-y-2 max-h-40 overflow-y-auto text-sm">
-        <p class="text-slate-400 text-xs">Loading updates...</p>
-      </div>
-    </section>
+        <!-- Bottom Van Status Strip -->
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🚐</span>
+            <span id="vanBottomStatus" class="text-xs font-extrabold text-emerald-700">Waiting to start</span>
+          </div>
+          <span id="driverLabel" class="text-[11px] font-semibold text-slate-400">Driver 1</span>
+        </div>
+      </section>
 
-    <!-- 3. Live Driver Map + Road Route Line -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="px-4 py-2.5 border-b border-slate-100 flex justify-between items-center">
-        <h2 class="font-bold text-sm text-slate-700">🗺️ Live Driver & Road Route</h2>
-        <span id="driverLabel" class="text-xs text-slate-500">Driver 1</span>
-      </div>
-      <div id="map" class="h-64 w-full z-10"></div>
-    </section>
+      <!-- Live Map Card -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-slate-100 flex justify-between items-center">
+          <h3 class="font-bold text-xs text-slate-700">🗺️ Trip Map (Live Van & Stops)</h3>
+          <span class="text-[11px] text-blue-600 font-semibold">Auto-GPS</span>
+        </div>
+        <div id="map" class="h-52 w-full z-10"></div>
+      </section>
 
-    <!-- 4. Direct Route & Stop Order (No Search Needed) -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-      <h2 class="font-bold text-sm text-slate-700 mb-3">📋 Today's Stop Order (Where Driver Is Going)</h2>
-      <div id="stopsList" class="space-y-2.5">
-        <p class="text-slate-400 text-xs">Loading route...</p>
-      </div>
-    </section>
+      <!-- Full Route Stop List (Direct View — No Search) -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <h3 class="font-bold text-xs text-slate-700 mb-2.5">📋 Today's Stops (Where Driver Is Going)</h3>
+        <div id="stopsList" class="space-y-2">
+          <p class="text-xs text-slate-400">Loading stops...</p>
+        </div>
+      </section>
 
-    <footer class="text-center pt-2">
-      <a href="driver.html" class="text-xs text-slate-400 hover:text-blue-600 underline">Driver Login</a>
+      <!-- Auto-Updating Notification Messages Feed -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-xs text-slate-700">🔔 Notification Messages</h3>
+          <span class="text-[10px] text-emerald-600 font-bold">● LIVE AUTO-UPDATE</span>
+        </div>
+        <div id="notificationList" class="space-y-2 max-h-36 overflow-y-auto"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Footer Link -->
+    <footer class="bg-white border-t border-slate-200 py-2.5 px-4 flex justify-between items-center text-xs text-slate-500">
+      <span>Public Live Viewer (No Login)</span>
+      <a href="driver.html" class="text-blue-600 font-bold hover:underline">Driver Login →</a>
     </footer>
-  </main>
+  </div>
 
   <script>
-    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentTripState = null;
     let currentStops = [];
 
-    // Initialize Map
-    const map = L.map('map').setView([39.8283, -98.5795], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap'
-    }).addTo(map);
+    const map = L.map('map').setView([35.2271, -80.8431], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
 
     let driverMarker = null;
     let routeLine = null;
@@ -125,9 +162,7 @@
 
     const vanIcon = L.divIcon({
       html: '<div style="background:#1d4ed8;color:white;border:2px solid white;border-radius:9999px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,0.35);">🚐</div>',
-      className: '',
-      iconSize: [32, 32],
-      iconAnchor: [16, 16]
+      className: '', iconSize: [32, 32], iconAnchor: [16, 16]
     });
 
     async function drawLiveRouteLine() {
@@ -137,7 +172,6 @@
         if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
         return;
       }
-
       try {
         const url = `https://router.project-osrm.org/route/v1/driving/${currentTripState.lng},${currentTripState.lat};${nextStop.lng},${nextStop.lat}?overview=full&geometries=geojson`;
         const res = await fetch(url);
@@ -145,51 +179,61 @@
         if (data.routes && data.routes[0]) {
           const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
           if (routeLine) map.removeLayer(routeLine);
-          routeLine = L.polyline(coords, { color: '#2563eb', weight: 5, opacity: 0.8 }).addTo(map);
+          routeLine = L.polyline(coords, { color: '#2563eb', weight: 5, opacity: 0.85 }).addTo(map);
         }
-      } catch (e) {
-        console.warn('OSRM route draw skipped:', e);
-      }
+      } catch (e) {}
     }
 
     function renderTripState(state) {
       if (!state) return;
       currentTripState = state;
-      document.getElementById('driverLabel').textContent = state.driver_name || 'Driver';
-      document.getElementById('currentLoc').textContent = state.current_location_text || 'On Route';
-      document.getElementById('etaText').textContent = `${state.eta_minutes ?? 0} min`;
-      document.getElementById('distText').textContent = `${state.distance_miles ?? 0} mi`;
+      document.getElementById('driverLabel').textContent = state.driver_name || 'Driver 1';
+      document.getElementById('step1Text').textContent = `Driver is at ${state.current_location_text || 'Starting Point'}`;
+      document.getElementById('etaText').textContent = `About ${state.eta_minutes ?? 0} min`;
+      document.getElementById('distText').textContent = `${state.distance_miles ?? 0} miles`;
       document.getElementById('lastUpdated').textContent = new Date(state.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
       const badge = document.getElementById('liveBadge');
       const banner = document.getElementById('comingBanner');
+      const vanStatus = document.getElementById('vanBottomStatus');
+      const step3Icon = document.getElementById('step3Icon');
+      const step3Title = document.getElementById('step3Title');
 
       if (state.status === 'active') {
         badge.textContent = '● LIVE';
-        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500 text-white animate-pulse';
-        banner.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold text-sm';
-        banner.innerHTML = `🚐 <span>Driver is ON THE WAY! (${state.latest_notification})</span>`;
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-white animate-pulse';
+        banner.className = 'mt-3 px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2';
+        banner.innerHTML = `🚐 <span>${state.latest_notification}</span>`;
+        vanStatus.textContent = 'Driver is on the way';
+        vanStatus.className = 'text-xs font-extrabold text-emerald-600';
+        step3Icon.className = 'absolute -left-8 w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow animate-bounce';
+        step3Title.className = 'text-xs font-extrabold text-blue-700';
       } else if (state.status === 'paused') {
         badge.textContent = 'PAUSED';
-        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500 text-white';
-        banner.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold text-sm';
-        banner.innerHTML = `⏸️ <span>Trip Temporarily Paused — ${state.latest_notification}</span>`;
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-white';
+        banner.className = 'mt-3 px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex items-center gap-2';
+        banner.innerHTML = `⏸️ <span>${state.latest_notification}</span>`;
+        vanStatus.textContent = 'Trip paused';
+        vanStatus.className = 'text-xs font-extrabold text-amber-600';
       } else if (state.status === 'completed') {
-        badge.textContent = 'FINISHED';
-        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500 text-white';
-        banner.className = 'p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-semibold text-sm';
-        banner.innerHTML = `✅ <span>All stops for today are completed!</span>`;
+        badge.textContent = 'ARRIVED / DONE';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white';
+        banner.className = 'mt-3 px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2';
+        banner.innerHTML = `✅ <span>All stops completed for today!</span>`;
+        vanStatus.textContent = 'All stops arrived';
       } else {
         badge.textContent = 'STANDBY';
-        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-600 text-white';
-        banner.className = 'p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm';
-        banner.innerHTML = `🛑 <span>Not Coming Yet — Driver has not started the trip.</span>`;
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-700 text-white';
+        banner.className = 'mt-3 px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-2';
+        banner.innerHTML = `🛑 <span>Not coming yet — waiting for driver to start.</span>`;
+        vanStatus.textContent = 'Not started yet';
+        vanStatus.className = 'text-xs font-extrabold text-slate-500';
       }
 
       if (state.lat && state.lng) {
         const coords = [state.lat, state.lng];
         if (!driverMarker) {
-          driverMarker = L.marker(coords, { icon: vanIcon }).addTo(map).bindPopup('🚐 Driver Live Location');
+          driverMarker = L.marker(coords, { icon: vanIcon }).addTo(map).bindPopup('🚐 Driver Current Location');
         } else {
           driverMarker.setLatLng(coords);
         }
@@ -200,55 +244,61 @@
 
     function renderStops(stops) {
       currentStops = stops;
-      const container = document.getElementById('stopsList');
       const nextStop = stops.find(s => s.status !== 'completed');
-      document.getElementById('nextStopName').textContent = nextStop ? nextStop.house_name : 'None Remaining';
+      const afterNext = stops.filter(s => s.status !== 'completed')[1];
 
-      // Plot stop pins on map
+      document.getElementById('nextStopTitle').textContent = nextStop ? nextStop.house_name : 'Route Completed';
+      document.getElementById('step3Text').textContent = nextStop
+        ? `Heading to ${nextStop.house_name} (${nextStop.address})`
+        : 'All scheduled houses have been visited.';
+      document.getElementById('step2Text').textContent = afterNext
+        ? `After ${nextStop.house_name}, driver goes to ${afterNext.house_name}.`
+        : 'No additional stops queued after current stop.';
+
       stopMarkersLayer.clearLayers();
       stops.forEach((s, idx) => {
         if (s.lat && s.lng) {
           const color = s.status === 'completed' ? '#10b981' : (nextStop && s.id === nextStop.id ? '#2563eb' : '#64748b');
           const pinIcon = L.divIcon({
             html: `<div style="background:${color};color:white;border:2px solid white;border-radius:9999px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;box-shadow:0 1px 4px rgba(0,0,0,0.3);">${idx + 1}</div>`,
-            className: '',
-            iconSize: [24, 24],
-            iconAnchor: [12, 12]
+            className: '', iconSize: [24, 24], iconAnchor: [12, 12]
           });
           L.marker([s.lat, s.lng], { icon: pinIcon }).addTo(stopMarkersLayer).bindPopup(`${idx + 1}. ${s.house_name}`);
         }
       });
       drawLiveRouteLine();
 
+      const container = document.getElementById('stopsList');
       if (!stops.length) {
-        container.innerHTML = '<p class="text-xs text-slate-400">No stops scheduled yet.</p>';
+        container.innerHTML = '<p class="text-xs text-slate-400">No houses added yet.</p>';
         return;
       }
 
       container.innerHTML = stops.map((stop, idx) => {
-        let badgeHtml = '';
-        let cardStyle = 'bg-slate-50 border-slate-200';
+        let badge = '<span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">Waiting</span>';
+        let rowBg = 'bg-white border-slate-200';
+        let numBg = 'bg-slate-400';
+
         if (stop.status === 'completed') {
-          badgeHtml = '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">✓ Arrived / Done</span>';
-          cardStyle = 'bg-emerald-50/50 border-emerald-200 opacity-80';
+          badge = '<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">✓ Completed</span>';
+          rowBg = 'bg-emerald-50/40 border-emerald-200';
+          numBg = 'bg-emerald-500';
         } else if (nextStop && stop.id === nextStop.id) {
-          badgeHtml = '<span class="text-xs font-bold text-white bg-blue-600 px-2 py-0.5 rounded-full animate-pulse">🚐 Coming Next</span>';
-          cardStyle = 'bg-blue-50 border-blue-400 ring-1 ring-blue-300';
-        } else {
-          badgeHtml = '<span class="text-xs font-medium text-slate-500 bg-slate-200 px-2 py-0.5 rounded-full">After This</span>';
+          badge = '<span class="text-[11px] font-bold text-white bg-blue-600 px-2.5 py-1 rounded-full">• Next Stop</span>';
+          rowBg = 'bg-blue-50 border-blue-400 ring-1 ring-blue-200';
+          numBg = 'bg-blue-600';
         }
 
         return `
-          <div class="p-3 rounded-xl border ${cardStyle} flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
-                <span class="font-bold text-sm text-slate-800">${stop.house_name}</span>
+          <div class="p-3 rounded-xl border ${rowBg} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full ${numBg} text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <div>
+                <p class="font-bold text-xs text-slate-800">${stop.house_name}</p>
+                <p class="text-[11px] text-slate-500">${stop.address}</p>
               </div>
-              <p class="text-xs text-slate-500 ml-8">${stop.address}</p>
-              ${stop.note ? `<p class="text-[11px] text-slate-400 ml-8 italic">Note: ${stop.note}</p>` : ''}
             </div>
-            <div class="shrink-0">${badgeHtml}</div>
+            ${badge}
           </div>
         `;
       }).join('');
@@ -261,7 +311,7 @@
         return;
       }
       list.innerHTML = items.map(n => `
-        <div class="p-2.5 rounded-lg bg-blue-50/70 border border-blue-100 flex justify-between items-start gap-2">
+        <div class="p-2.5 rounded-xl bg-blue-50/60 border border-blue-100 flex justify-between items-start gap-2">
           <span class="text-xs text-slate-800 font-medium">${n.message}</span>
           <span class="text-[10px] text-slate-400 shrink-0">${new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
@@ -273,16 +323,12 @@
       const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
       renderStops(stops || []);
       renderTripState(state);
-
       const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(10);
       renderNotifications(notifs || []);
     }
 
-    // Subscribe to Realtime Changes (Automatic Updates without Refresh)
     db.channel('public-live-board')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_state' }, payload => {
-        renderTripState(payload.new);
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_state' }, payload => renderTripState(payload.new))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'stops' }, async () => {
         const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
         renderStops(stops || []);
