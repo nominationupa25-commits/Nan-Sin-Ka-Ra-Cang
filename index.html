@@ -64,7 +64,7 @@
           <div class="flex items-center gap-3">
             <span class="text-3xl">🏠</span>
             <div>
-              <p class="text-xs uppercase font-bold tracking-wider text-slate-400">Active House</p>
+              <p id="activeHeaderLabel" class="text-xs uppercase font-bold tracking-wider text-slate-400">Current House</p>
               <h2 id="currentHouseTitle" class="text-2xl font-extrabold text-slate-900 leading-snug">Waiting...</h2>
             </div>
           </div>
@@ -141,6 +141,15 @@
       className: '', iconSize: [36, 36], iconAnchor: [18, 18]
     });
 
+    function parseStateStatus(rawStatus) {
+      if (!rawStatus) return { phase: 'before_leaving', idx: 0 };
+      if (rawStatus.includes(':')) {
+        const [p, i] = rawStatus.split(':');
+        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0) };
+      }
+      return { phase: 'before_leaving', idx: 0 };
+    }
+
     function initMapIfNeeded() {
       if (!map) {
         map = L.map('map', { zoomControl: false }).setView([35.2271, -80.8431], 13);
@@ -169,32 +178,26 @@
       document.getElementById('welcomeScreen').classList.remove('hidden');
     }
 
-    function getTargetIndices(phase) {
-      if (phase === 'coming') return { activeIdx: 1, nextIdx: 2 };
-      if (phase === 'arrived') return { activeIdx: 1, nextIdx: 2 };
-      if (phase === 'done') return { activeIdx: 1, nextIdx: 2 };
-      if (phase === 'coming_next') return { activeIdx: 2, nextIdx: 3 };
-      return { activeIdx: 0, nextIdx: 1 };
-    }
-
-    function getRowBadge(index, phase, eta) {
-      const { activeIdx, nextIdx } = getTargetIndices(phase);
+    function getRowBadge(index, phase, activeIdx, eta) {
+      if (index < activeIdx) {
+        return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
+      }
       if (index === activeIdx) {
         if (phase === 'before_leaving') return { label: 'CURRENT', badgeCls: 'bg-lime-500 text-white', dotCls: 'bg-lime-500', pinColor: '#84cc16' };
-        if (phase === 'coming')         return { label: `COMING (${eta}m)`, badgeCls: 'bg-blue-600 text-white', dotCls: 'bg-blue-600', pinColor: '#2563eb' };
+        if (phase === 'coming')         return { label: activeIdx > 1 ? `CURRENT / COMING (${eta}m)` : `COMING (${eta}m)`, badgeCls: 'bg-blue-600 text-white', dotCls: 'bg-blue-600', pinColor: '#2563eb' };
         if (phase === 'arrived')        return { label: 'ARRIVED', badgeCls: 'bg-amber-500 text-white', dotCls: 'bg-amber-500', pinColor: '#f59e0b' };
         if (phase === 'done')           return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
-        if (phase === 'coming_next')    return { label: `CURRENT / COMING (${eta}m)`, badgeCls: 'bg-blue-600 text-white', dotCls: 'bg-lime-500', pinColor: '#2563eb' };
       }
-      if (index === nextIdx) return { label: 'NEXT', badgeCls: 'bg-blue-600 text-white', dotCls: 'bg-blue-600', pinColor: '#2563eb' };
+      if (index === activeIdx + 1) {
+        return { label: 'NEXT', badgeCls: 'bg-blue-600 text-white', dotCls: 'bg-blue-600', pinColor: '#2563eb' };
+      }
       return { label: 'PENDING', badgeCls: 'bg-slate-100 text-slate-600', dotCls: 'bg-slate-400', pinColor: '#94a3b8' };
     }
 
     async function drawLiveRouteLine() {
       if (!map || !currentTripState?.lat || !currentTripState?.lng) return;
-      const phase = currentTripState?.status || 'before_leaving';
-      const { activeIdx } = getTargetIndices(phase);
-      const targetHouse = currentStops[activeIdx];
+      const { idx } = parseStateStatus(currentTripState?.status);
+      const targetHouse = currentStops[idx];
       if (!targetHouse || !targetHouse.lat || !targetHouse.lng) {
         if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
         return;
@@ -212,11 +215,10 @@
     }
 
     function renderAll() {
-      const phase = currentTripState?.status || 'before_leaving';
+      const { phase, idx } = parseStateStatus(currentTripState?.status);
       const eta = currentTripState?.eta_minutes ?? 0;
       const dist = currentTripState?.distance_miles ?? 0;
-      const { activeIdx } = getTargetIndices(phase);
-      const activeHouse = currentStops[activeIdx] || null;
+      const activeHouse = currentStops[idx] || null;
 
       document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'No stops';
       document.getElementById('etaText').textContent = `${eta} min`;
@@ -228,8 +230,8 @@
       const badge = document.getElementById('liveBadge');
       const banner = document.getElementById('comingBanner');
 
-      if (phase === 'coming' || phase === 'coming_next') {
-        badge.textContent = phase === 'coming_next' ? `CURRENT / COMING (${eta}m)` : `COMING (${eta}m)`;
+      if (phase === 'coming') {
+        badge.textContent = idx > 1 ? `CURRENT / COMING (${eta}m)` : `COMING (${eta}m)`;
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-blue-900 text-white shrink-0';
         banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
         banner.innerHTML = `🚗 <span>${currentTripState?.latest_notification || `COMING • ETA: ${eta} min (${dist} mi)`}</span>`;
@@ -259,14 +261,14 @@
 
       if (stopMarkersLayer) {
         stopMarkersLayer.clearLayers();
-        currentStops.forEach((s, idx) => {
+        currentStops.forEach((s, i) => {
           if (s.lat && s.lng) {
-            const b = getRowBadge(idx, phase, eta);
+            const b = getRowBadge(i, phase, idx, eta);
             const pinIcon = L.divIcon({
-              html: `<div style="background:${b.pinColor};color:white;border:2px solid white;border-radius:9999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;box-shadow:0 1px 4px rgba(0,0,0,0.3);">${idx + 1}</div>`,
+              html: `<div style="background:${b.pinColor};color:white;border:2px solid white;border-radius:9999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;box-shadow:0 1px 4px rgba(0,0,0,0.3);">${i + 1}</div>`,
               className: '', iconSize: [28, 28], iconAnchor: [14, 14]
             });
-            L.marker([s.lat, s.lng], { icon: pinIcon }).addTo(stopMarkersLayer).bindPopup(`${idx + 1}. ${s.house_name}`);
+            L.marker([s.lat, s.lng], { icon: pinIcon }).addTo(stopMarkersLayer).bindPopup(`${i + 1}. ${s.house_name}`);
           }
         });
       }
@@ -278,14 +280,14 @@
         return;
       }
 
-      container.innerHTML = currentStops.map((stop, idx) => {
-        const b = getRowBadge(idx, phase, eta);
+      container.innerHTML = currentStops.map((stop, i) => {
+        const b = getRowBadge(i, phase, idx, eta);
         return `
-          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-2.5">
+          <div class="p-3.5 rounded-2xl bg-white border ${i === idx ? 'border-blue-400' : 'border-slate-200'} flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-3.5 h-3.5 rounded-full ${b.dotCls} shrink-0"></span>
               <div class="min-w-0">
-                <p class="font-extrabold text-sm text-slate-900 truncate">${idx + 1}. ${stop.house_name}</p>
+                <p class="font-extrabold text-sm text-slate-900 truncate">${i + 1}. ${stop.house_name}</p>
                 <p class="text-xs text-slate-500 truncate">${stop.address}</p>
               </div>
             </div>
