@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NAN SINAH KAN RA CANG — Driver & Public Trip System</title>
+  <title>NAN SINAH KAN RA CANG — CCBC Mino Christmas Zaanvak Mi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -35,7 +35,7 @@
 
         <button onclick="openPublicView()" class="w-full bg-[#199e3d] active:bg-[#148031] text-white font-extrabold py-3.5 px-4 rounded-xl text-sm tracking-wide flex items-center justify-center gap-2 shadow-sm transition">
           <span>👀</span>
-          <span>PUBLIC VIEW</span>
+          <span>Mipi Zohnak</span>
         </button>
       </div>
     </div>
@@ -54,7 +54,7 @@
         </button>
         <div>
           <h1 class="font-extrabold text-base tracking-tight leading-tight">NAN SINAH KAN RA CANG</h1>
-          <p class="text-[11px] text-blue-100">Live Public Route Tracker</p>
+          <p class="text-[11px] text-blue-100">CCBC Mino Christmas Zaanvak Mi</p>
         </div>
       </div>
       <span id="liveBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-900/70 text-white shrink-0">
@@ -90,21 +90,21 @@
           <!-- STEP 1 -->
           <div class="relative">
             <div class="absolute -left-9 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm font-bold shadow">✓</div>
-            <p class="text-sm font-extrabold text-slate-900">STEP 1 – Current Place</p>
+            <p class="text-sm font-extrabold text-slate-900">Atu Kan Umnak Inn</p>
             <p id="step1Text" class="text-sm text-slate-600 mt-0.5 leading-snug">Driver is at Starting Point</p>
           </div>
 
           <!-- STEP 2 -->
           <div class="relative">
             <div class="absolute -left-9 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-bold ring-4 ring-blue-100">◉</div>
-            <p class="text-sm font-extrabold text-blue-700">STEP 2 – After This</p>
+            <p class="text-sm font-extrabold text-blue-700">Next, Kan Ratnak Ding Inn</p>
             <p id="step2Text" class="text-sm text-slate-600 mt-0.5 leading-snug">Next stops on today's route are lined up below.</p>
           </div>
 
           <!-- STEP 3 -->
           <div class="relative">
             <div id="step3Icon" class="absolute -left-9 w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold">🚐</div>
-            <p id="step3Title" class="text-sm font-extrabold text-slate-500">STEP 3 – Coming to You</p>
+            <p id="step3Title" class="text-sm font-extrabold text-slate-500">Nan Inn Ah Ka Ra Lio Cang </p>
             <p id="step3Text" class="text-sm text-slate-500 mt-0.5 leading-snug">We are coming to your house when your stop turns blue.</p>
           </div>
         </div>
@@ -148,7 +148,7 @@
 
       <!-- Today's Stops -->
       <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
-        <h3 class="font-extrabold text-sm text-slate-800 mb-3">📋 Today's Stops</h3>
+        <h3 class="font-extrabold text-sm text-slate-800 mb-3">📋 Tuzaan Kan Kal Nak Le Kan Dih Cang Mi Inn Hna</h3>
         <div id="stopsList" class="space-y-2.5">
           <p class="text-sm text-slate-400">Loading stops...</p>
         </div>
@@ -257,7 +257,7 @@
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-white animate-pulse shrink-0';
         banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
         banner.innerHTML = `🚐 <span>${state.latest_notification}</span>`;
-        vanStatus.textContent = 'Driver is on the way';
+        vanStatus.textContent = 'Zaah Vahnak Kan Thawk Cang, Kan Ra Lio Cang';
         vanStatus.className = 'text-sm font-extrabold text-emerald-600';
         step3Icon.className = 'absolute -left-9 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-bold shadow animate-bounce';
         step3Title.className = 'text-sm font-extrabold text-blue-700';
@@ -279,7 +279,7 @@
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-700 text-white shrink-0';
         banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 text-sm font-semibold flex items-center gap-2.5 leading-snug';
         banner.innerHTML = `🛑 <span>Not coming yet — waiting for driver to start.</span>`;
-        vanStatus.textContent = 'Not started yet';
+        vanStatus.textContent = 'Zaan Vahnak Kan Thawk Rih Lo';
         vanStatus.className = 'text-sm font-extrabold text-slate-500';
       }
 
