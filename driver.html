@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Driver App — Coming To You</title>
+  <title>Driver App — NAN SINAH KAN RA CANG</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -24,7 +24,7 @@
         <div class="w-20 h-20 bg-blue-600 text-white rounded-3xl mx-auto flex items-center justify-center text-4xl shadow-lg border-2 border-white">
           🚐
         </div>
-        <h1 class="font-extrabold text-2xl text-slate-900 mt-4 tracking-tight">Nan Sinah Kan Ra Cang </h1>
+        <h1 class="font-extrabold text-2xl text-slate-900 mt-4 tracking-tight">NAN SINAH KAN RA CANG</h1>
         <p class="text-sm font-semibold text-slate-600 mt-1">Driver Login</p>
       </div>
 
@@ -44,7 +44,7 @@
       </form>
 
       <div class="text-center pb-2">
-        <a href="index.html" class="inline-block py-2 px-4 text-sm font-bold text-blue-700 underline">← Open Mipi Zohnak</a>
+        <a href="index.html?view=public" class="inline-block py-2 px-4 text-sm font-bold text-blue-700 underline">← Open Public Viewer Page</a>
       </div>
     </div>
 
@@ -58,62 +58,67 @@
         <button id="logoutBtn" class="text-xs font-extrabold text-rose-600 py-1.5 px-2">Logout</button>
       </header>
 
-      <!-- TAB 1: HOME -->
+      <!-- TAB 1: HOME (Exact 5-Step Driver Status Actions) -->
       <div id="tab-home" class="flex-1 px-4 pt-4 space-y-3.5 overflow-y-auto content-pad">
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
-          <div class="w-16 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-3xl shrink-0">🚐</div>
-          <div class="min-w-0">
-            <h2 id="driverGreeting" class="font-extrabold text-lg text-slate-900 truncate">Hello, Driver</h2>
-            <p id="tripActivePill" class="text-xs font-bold text-slate-500 mt-0.5">● Standby</p>
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-14 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-2xl shrink-0">🚐</div>
+            <div class="min-w-0">
+              <h2 id="driverGreeting" class="font-extrabold text-base text-slate-900 truncate">Hello, Driver</h2>
+              <p id="tripPhasePill" class="text-xs font-extrabold text-lime-700 mt-0.5">● Before leaving</p>
+            </div>
           </div>
+          <button onclick="setTripPhase('before_leaving')" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-700 shrink-0">
+            Before leaving
+          </button>
         </div>
 
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">📍</div>
-          <div class="min-w-0">
-            <p class="text-xs text-slate-400 font-semibold">Current Location</p>
-            <p id="homeCurrentLoc" class="font-extrabold text-base text-slate-900 truncate">Detecting street...</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/80">
+            <p class="text-[11px] text-slate-400 font-bold uppercase">Current House</p>
+            <p id="homeCurrentHouse" class="font-extrabold text-sm text-slate-900 truncate mt-0.5">—</p>
           </div>
-        </div>
-
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xl shrink-0">🏠</div>
-          <div class="min-w-0">
-            <p class="text-xs text-slate-400 font-semibold">Next Stop</p>
-            <p id="homeNextStop" class="font-extrabold text-base text-slate-900 truncate">No stops yet</p>
+          <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/80">
+            <p class="text-[11px] text-blue-500 font-bold uppercase">Next House</p>
+            <p id="homeNextHouse" class="font-extrabold text-sm text-blue-900 truncate mt-0.5">—</p>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">🕒</div>
+          <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/80 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-base shrink-0">🕒</div>
             <div>
-              <p class="text-xs text-slate-400 font-semibold">ETA</p>
-              <p id="homeEta" class="font-extrabold text-lg text-slate-900">-- min</p>
+              <p class="text-[11px] text-slate-400 font-semibold">ETA</p>
+              <p id="homeEta" class="font-extrabold text-base text-slate-900">-- min</p>
             </div>
           </div>
-          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-lg shrink-0">📍</div>
+          <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/80 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-base shrink-0">📍</div>
             <div>
-              <p class="text-xs text-slate-400 font-semibold">Distance</p>
-              <p id="homeDist" class="font-extrabold text-lg text-slate-900">-- mi</p>
+              <p class="text-[11px] text-slate-400 font-semibold">Distance</p>
+              <p id="homeDist" class="font-extrabold text-base text-slate-900">-- mi</p>
             </div>
           </div>
         </div>
 
-        <!-- Large Thumb-Friendly Action Buttons -->
-        <div class="space-y-3 pt-1">
-          <button onclick="setTripStatus('active')" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-extrabold py-4 rounded-2xl text-base shadow-md flex items-center justify-center gap-2">
-            ▶ Start Trip
+        <!-- Exact Driver Action Buttons Matching Your Table -->
+        <div class="space-y-2.5 pt-1">
+          <button onclick="setTripPhase('coming')" class="w-full bg-blue-600 active:bg-blue-700 text-white font-extrabold py-3.5 rounded-2xl text-base shadow-md flex items-center justify-center gap-2">
+            🚗 COMING
           </button>
-          <div class="grid grid-cols-2 gap-3">
-            <button onclick="setTripStatus('paused')" class="bg-slate-200 active:bg-slate-300 text-slate-800 font-extrabold py-4 rounded-2xl text-base flex items-center justify-center gap-2">
-              ⏸ Pause
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="setTripPhase('arrived')" class="bg-amber-500 active:bg-amber-600 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow flex items-center justify-center gap-1.5">
+              🏠 ARRIVED
             </button>
-            <button onclick="markNextArrived()" class="bg-blue-600 active:bg-blue-700 text-white font-extrabold py-4 rounded-2xl text-base shadow flex items-center justify-center gap-2">
-              ✓ Arrived
+            <button onclick="setTripPhase('done')" class="bg-purple-600 active:bg-purple-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow flex items-center justify-center gap-1.5">
+              ✓ DONE
             </button>
           </div>
+
+          <button onclick="advanceToNextHouseComing()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl text-base shadow-md flex items-center justify-center gap-2">
+            🚗 COMING again (Next House)
+          </button>
         </div>
       </div>
 
@@ -128,7 +133,6 @@
 
         <div id="driverStopsList" class="space-y-2.5"></div>
 
-        <!-- Add House Card (16px inputs prevent mobile zoom) -->
         <div id="addStopCard" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3.5">
           <h3 class="font-extrabold text-base text-slate-900">➕ Add House / Stop</h3>
           <div>
@@ -157,8 +161,8 @@
             <p class="text-xs text-slate-400 font-semibold truncate">To: <span id="mapNextName" class="text-slate-900 font-extrabold">—</span></p>
             <p class="text-sm font-extrabold text-blue-700 mt-0.5"><span id="mapEta">-- min</span> • <span id="mapDist">-- mi</span></p>
           </div>
-          <button onclick="markNextArrived()" class="bg-blue-600 active:bg-blue-700 text-white text-sm font-extrabold px-5 py-3 rounded-2xl shrink-0 shadow">
-            ✓ Arrived
+          <button onclick="setTripPhase('arrived')" class="bg-amber-500 active:bg-amber-600 text-white text-sm font-extrabold px-4 py-3 rounded-2xl shrink-0 shadow">
+            🏠 ARRIVED
           </button>
         </div>
       </div>
@@ -166,18 +170,10 @@
       <!-- TAB 4: MORE -->
       <div id="tab-more" class="hidden flex-1 px-4 pt-4 space-y-4 overflow-y-auto content-pad">
         <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
-          <h3 class="font-extrabold text-base text-slate-900">🔔 Mipi Thawngthanhnak</h3>
+          <h3 class="font-extrabold text-base text-slate-900">🔔 Send Customer Notification</h3>
           <input id="notifInput" type="text" placeholder="e.g. Running 5 mins early!" class="w-full border border-slate-300 rounded-2xl px-3.5 py-3 text-base" />
           <button onclick="sendCustomNotification()" class="w-full bg-blue-600 active:bg-blue-700 text-white font-extrabold py-3.5 rounded-2xl text-base">
             Send Live Update
-          </button>
-        </div>
-
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
-          <h3 class="font-extrabold text-base text-slate-900">📍 Manual Street Label</h3>
-          <input id="locInput" type="text" placeholder="Auto-filled by GPS" class="w-full border border-slate-300 rounded-2xl px-3.5 py-3 text-base" />
-          <button onclick="updateStreetLabel()" class="w-full bg-slate-800 active:bg-slate-900 text-white py-3.5 rounded-2xl text-base font-extrabold">
-            Set Street Name
           </button>
         </div>
 
@@ -189,7 +185,7 @@
         </div>
       </div>
 
-      <!-- FIXED BOTTOM TAB BAR WITH SAFE-AREA PADDING -->
+      <!-- FIXED BOTTOM TAB BAR -->
       <nav class="bg-white border-t border-slate-200 grid grid-cols-4 pt-2.5 safe-bottom text-center fixed bottom-0 left-0 right-0 max-w-lg mx-auto z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
         <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center text-blue-600 font-extrabold py-1">
           <span class="text-xl leading-none">🏠</span>
@@ -212,16 +208,43 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let gpsWatchId = null;
     let lastGpsPos = null;
     let lastOsrmCallTime = 0;
     let cachedStops = [];
+    let currentPhase = 'before_leaving';
     let driverMap = null;
     let driverMapMarker = null;
+
+    function getActiveAndNextHouse(stops) {
+      const completedCount = stops.filter(s => s.status === 'completed').length;
+      const activeHouse = stops[completedCount] || stops[stops.length - 1] || null;
+      const nextHouse = stops[completedCount + 1] || null;
+      return { completedCount, activeHouse, nextHouse };
+    }
+
+    function updateDriverStatusLabels() {
+      const { activeHouse, nextHouse } = getActiveAndNextHouse(cachedStops);
+      document.getElementById('homeCurrentHouse').textContent = activeHouse ? activeHouse.house_name : 'None';
+      document.getElementById('homeNextHouse').textContent = nextHouse ? nextHouse.house_name : 'None';
+      document.getElementById('mapNextName').textContent = activeHouse ? activeHouse.house_name : 'Done';
+
+      const pillMap = {
+        before_leaving: { text: '● Before leaving', cls: 'text-xs font-extrabold text-lime-700 mt-0.5' },
+        coming: { text: '● COMING + ETA', cls: 'text-xs font-extrabold text-blue-600 mt-0.5' },
+        arrived: { text: '● ARRIVED', cls: 'text-xs font-extrabold text-amber-600 mt-0.5' },
+        done: { text: '● COMPLETED NOW', cls: 'text-xs font-extrabold text-purple-600 mt-0.5' },
+        coming_again: { text: '● CURRENT → COMING + ETA', cls: 'text-xs font-extrabold text-blue-600 mt-0.5' }
+      };
+      const p = pillMap[currentPhase] || pillMap.before_leaving;
+      const pillEl = document.getElementById('tripPhasePill');
+      pillEl.textContent = p.text;
+      pillEl.className = p.cls;
+    }
 
     function switchTab(tab) {
       ['home', 'stops', 'map', 'more'].forEach(t => {
@@ -250,6 +273,8 @@
         document.getElementById('loginView').classList.add('hidden');
         document.getElementById('dashboardView').classList.remove('hidden');
         document.getElementById('driverGreeting').textContent = `Hello, ${session.user.email.split('@')[0]}`;
+        const { data: st } = await db.from('trip_state').select('*').eq('id', 1).single();
+        if (st && st.status) currentPhase = st.status;
         await loadDriverStops();
         startGpsTracking();
       } else {
@@ -286,17 +311,13 @@
       }
       lastOsrmCallTime = now;
 
-      const nextStop = cachedStops.find(s => s.status !== 'completed');
-      document.getElementById('homeNextStop').textContent = nextStop ? nextStop.house_name : 'All Stops Completed';
-      document.getElementById('mapNextName').textContent = nextStop ? nextStop.house_name : 'Done';
-
+      const { activeHouse } = getActiveAndNextHouse(cachedStops);
       let eta_minutes = 0;
       let distance_miles = 0.0;
-      let current_location_text = null;
 
-      if (nextStop && nextStop.lat && nextStop.lng) {
+      if (activeHouse && activeHouse.lat && activeHouse.lng) {
         try {
-          const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${lng},${lat};${nextStop.lng},${nextStop.lat}?overview=false`;
+          const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${lng},${lat};${activeHouse.lng},${activeHouse.lat}?overview=false`;
           const res = await fetch(osrmUrl);
           const data = await res.json();
           if (data.routes && data.routes[0]) {
@@ -305,16 +326,6 @@
           }
         } catch (err) {}
       }
-
-      try {
-        const revUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
-        const revRes = await fetch(revUrl);
-        const revData = await revRes.json();
-        if (revData && revData.address) {
-          current_location_text = revData.address.road || revData.address.neighbourhood || 'On Route';
-          document.getElementById('homeCurrentLoc').textContent = current_location_text;
-        }
-      } catch (err) {}
 
       document.getElementById('homeEta').textContent = `${eta_minutes} min`;
       document.getElementById('homeDist').textContent = `${distance_miles} mi`;
@@ -327,11 +338,13 @@
         driverMap.setView([lat, lng], 14);
       }
 
-      const payload = { lat, lng, eta_minutes, distance_miles, updated_at: new Date().toISOString() };
-      if (current_location_text && !document.getElementById('locInput').value.trim()) {
-        payload.current_location_text = current_location_text;
-      }
-      await db.from('trip_state').update(payload).eq('id', 1);
+      await db.from('trip_state').update({
+        lat,
+        lng,
+        eta_minutes,
+        distance_miles,
+        updated_at: new Date().toISOString()
+      }).eq('id', 1);
     }
 
     function startGpsTracking() {
@@ -355,30 +368,65 @@
 
     async function postNotification(msg) {
       await db.from('notifications').insert({ message: msg });
-      await db.from('trip_state').update({ latest_notification: msg, updated_at: new Date().toISOString() }).eq('id', 1);
+      await db.from('trip_state').update({
+        latest_notification: msg,
+        updated_at: new Date().toISOString()
+      }).eq('id', 1);
     }
 
-    async function setTripStatus(status) {
-      const msgMap = {
-        active: '🚐 Driver has started the route and is coming now!',
-        paused: '⏸️ Driver temporarily paused the route.',
-        completed: '✅ All stops completed for today!'
-      };
-      const pill = document.getElementById('tripActivePill');
-      pill.textContent = status === 'active' ? '● Trip Active' : (status === 'paused' ? '⏸ Paused' : '✓ Completed');
-      pill.className = status === 'active' ? 'text-xs font-bold text-emerald-600 mt-0.5' : 'text-xs font-bold text-amber-600 mt-0.5';
+    async function setTripPhase(phase) {
+      currentPhase = phase;
+      updateDriverStatusLabels();
+      const { activeHouse, nextHouse } = getActiveAndNextHouse(cachedStops);
+      const curName = activeHouse ? activeHouse.house_name : 'current stop';
+      const nxtName = nextHouse ? ` • Next: ${nextHouse.house_name}` : '';
 
-      await db.from('trip_state').update({ status, updated_at: new Date().toISOString() }).eq('id', 1);
-      await postNotification(msgMap[status]);
+      const messages = {
+        before_leaving: `Before leaving — CURRENT: ${curName}${nxtName}`,
+        coming: `🚗 COMING to ${curName}${nxtName}`,
+        arrived: `🏠 ARRIVED at ${curName}${nxtName}`,
+        done: `✓ COMPLETED NOW: ${curName}${nxtName}`
+      };
+
+      await db.from('trip_state').update({
+        status: phase,
+        current_location_text: curName,
+        updated_at: new Date().toISOString()
+      }).eq('id', 1);
+
+      await postNotification(messages[phase] || messages.before_leaving);
       if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
     }
 
-    async function updateStreetLabel() {
-      const text = document.getElementById('locInput').value.trim();
-      if (!text) return;
-      document.getElementById('homeCurrentLoc').textContent = text;
-      await db.from('trip_state').update({ current_location_text: text, updated_at: new Date().toISOString() }).eq('id', 1);
-      await postNotification(`📍 Driver is now near ${text}`);
+    // Marks current house completed (kept visible as COMPLETED NOW) and sets next house as COMING
+    async function advanceToNextHouseComing() {
+      const { activeHouse } = getActiveAndNextHouse(cachedStops);
+      if (!activeHouse) return alert('No stops in route!');
+
+      if (activeHouse.status !== 'completed') {
+        await db.from('stops').update({
+          status: 'completed',
+          completed_at: new Date().toISOString()
+        }).eq('id', activeHouse.id);
+        await loadDriverStops();
+      }
+
+      const { activeHouse: newCurrent, nextHouse: newNext } = getActiveAndNextHouse(cachedStops);
+      currentPhase = 'coming_again';
+      updateDriverStatusLabels();
+
+      const msg = newCurrent
+        ? `🚗 COMING again — now heading to ${newCurrent.house_name}${newNext ? ` (Next: ${newNext.house_name})` : ''}`
+        : 'All houses on route completed!';
+
+      await db.from('trip_state').update({
+        status: 'coming_again',
+        current_location_text: newCurrent ? newCurrent.house_name : 'All Completed',
+        updated_at: new Date().toISOString()
+      }).eq('id', 1);
+
+      await postNotification(msg);
+      if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
     }
 
     async function sendCustomNotification() {
@@ -413,7 +461,16 @@
       const { data: existing } = await db.from('stops').select('stop_order').order('stop_order', { ascending: false }).limit(1);
       const nextOrder = existing && existing.length ? existing[0].stop_order + 1 : 1;
 
-      await db.from('stops').insert({ house_name, address, note, stop_order: nextOrder, status: 'waiting', lat: coords.lat, lng: coords.lng });
+      await db.from('stops').insert({
+        house_name,
+        address,
+        note,
+        stop_order: nextOrder,
+        status: 'waiting',
+        lat: coords.lat,
+        lng: coords.lng
+      });
+
       document.getElementById('houseName').value = '';
       document.getElementById('houseAddr').value = '';
       document.getElementById('houseNote').value = '';
@@ -422,23 +479,6 @@
 
       await loadDriverStops();
       if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
-    }
-
-    async function markNextArrived() {
-      const current = cachedStops.find(s => s.status !== 'completed');
-      if (!current) return alert('No pending stops!');
-
-      await db.from('stops').update({ status: 'completed', completed_at: new Date().toISOString() }).eq('id', current.id);
-      await loadDriverStops();
-
-      const remaining = cachedStops.filter(s => s.status !== 'completed');
-      if (remaining.length > 0) {
-        await db.from('trip_state').update({ current_location_text: current.house_name, updated_at: new Date().toISOString() }).eq('id', 1);
-        await postNotification(`✅ Arrived at ${current.house_name}. Heading next to ${remaining[0].house_name}!`);
-        if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
-      } else {
-        await setTripStatus('completed');
-      }
     }
 
     async function moveStop(index, direction) {
@@ -461,36 +501,66 @@
     async function resetAllStops() {
       if (!confirm('Delete all stops for a fresh route?')) return;
       await db.from('stops').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await db.from('trip_state').update({ status: 'not_started', current_location_text: 'Biakinn', eta_minutes: 0, distance_miles: 0 }).eq('id', 1);
+      currentPhase = 'before_leaving';
+      await db.from('trip_state').update({
+        status: 'before_leaving',
+        current_location_text: 'Depot',
+        eta_minutes: 0,
+        distance_miles: 0
+      }).eq('id', 1);
       await loadDriverStops();
     }
 
     async function loadDriverStops() {
       const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
       cachedStops = stops || [];
-      const nextStop = cachedStops.find(s => s.status !== 'completed');
-      document.getElementById('homeNextStop').textContent = nextStop ? nextStop.house_name : 'None';
+      updateDriverStatusLabels();
 
+      const { activeHouse, nextHouse } = getActiveAndNextHouse(cachedStops);
       const list = document.getElementById('driverStopsList');
+
       list.innerHTML = cachedStops.map((s, i) => {
-        const isNext = nextStop && s.id === nextStop.id;
-        const badge = s.status === 'completed'
-          ? '<span class="text-xs font-bold text-emerald-600">✓ Completed</span>'
-          : (isNext ? '<span class="text-xs font-bold text-blue-600">• Next Stop</span>' : '<span class="text-xs text-slate-400">Waiting</span>');
+        const isCurrent = activeHouse && s.id === activeHouse.id;
+        const isNext = nextHouse && s.id === nextHouse.id;
+
+        let roleLabel = 'PENDING';
+        let roleColor = 'text-slate-500 bg-slate-100';
+
+        if (isCurrent) {
+          if (currentPhase === 'before_leaving') {
+            roleLabel = '● CURRENT';
+            roleColor = 'text-lime-800 bg-lime-100';
+          } else if (currentPhase === 'coming' || currentPhase === 'coming_again') {
+            roleLabel = '● COMING + ETA';
+            roleColor = 'text-blue-800 bg-blue-100';
+          } else if (currentPhase === 'arrived') {
+            roleLabel = '● ARRIVED';
+            roleColor = 'text-amber-800 bg-amber-100';
+          } else if (currentPhase === 'done') {
+            roleLabel = '● COMPLETED NOW';
+            roleColor = 'text-purple-800 bg-purple-100';
+          }
+        } else if (isNext) {
+          roleLabel = '● NEXT';
+          roleColor = 'text-blue-700 bg-blue-100';
+        } else if (s.status === 'completed') {
+          roleLabel = '✓ DONE';
+          roleColor = 'text-purple-700 bg-purple-50';
+        }
+
         return `
-          <div class="p-3.5 bg-white border ${isNext ? 'border-blue-400 bg-blue-50/40' : 'border-slate-200'} rounded-2xl flex items-center justify-between gap-2 shadow-sm">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="w-8 h-8 rounded-full ${s.status === 'completed' ? 'bg-emerald-500' : (isNext ? 'bg-blue-600' : 'bg-slate-400')} text-white text-xs font-extrabold flex items-center justify-center shrink-0">${i + 1}</span>
-              <div class="min-w-0">
-                <p class="font-extrabold text-sm text-slate-900 truncate">${s.house_name} ${s.lat ? '📍' : '⚠️'}</p>
-                <p class="text-xs text-slate-500 truncate">${s.address}</p>
-                ${badge}
+          <div class="p-3.5 bg-white border ${isCurrent ? 'border-blue-400' : 'border-slate-200'} rounded-2xl flex items-center justify-between gap-2 shadow-sm">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-sm text-slate-900">${i + 1}. ${s.house_name} ${s.lat ? '📍' : '⚠️'}</span>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${roleColor}">${roleLabel}</span>
               </div>
+              <p class="text-xs text-slate-500 truncate mt-0.5">${s.address}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="moveStop(${i}, -1)" class="w-9 h-9 bg-slate-100 active:bg-slate-200 rounded-xl text-sm font-bold">↑</button>
-              <button onclick="moveStop(${i}, 1)" class="w-9 h-9 bg-slate-100 active:bg-slate-200 rounded-xl text-sm font-bold">↓</button>
-              <button onclick="deleteStop('${s.id}')" class="w-9 h-9 bg-rose-100 active:bg-rose-200 text-rose-700 rounded-xl text-sm font-bold">✕</button>
+              <button onclick="moveStop(${i}, -1)" class="w-8 h-8 bg-slate-100 active:bg-slate-200 rounded-xl text-xs font-bold">↑</button>
+              <button onclick="moveStop(${i}, 1)" class="w-8 h-8 bg-slate-100 active:bg-slate-200 rounded-xl text-xs font-bold">↓</button>
+              <button onclick="deleteStop('${s.id}')" class="w-8 h-8 bg-rose-100 active:bg-rose-200 text-rose-700 rounded-xl text-xs font-bold">✕</button>
             </div>
           </div>
         `;
