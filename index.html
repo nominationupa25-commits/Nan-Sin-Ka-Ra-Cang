@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NAN SINAH KAN RA CANG — CCBC Mino Christmas Zaanvak Mi</title>
+  <title>NAN SINAH KAN RA CANG — Driver & Public Trip System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -15,125 +15,82 @@
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-[100dvh] font-sans antialiased">
 
-  <!-- =========================================================
-       SCREEN 1: WELCOME CHOOSER (Matches Your Exact Design)
-       ========================================================= -->
+  <!-- WELCOME CHOOSER SCREEN -->
   <div id="welcomeScreen" class="min-h-[100dvh] w-full bg-[#0b5ed7] flex items-center justify-center px-6">
     <div class="w-full max-w-sm bg-white rounded-3xl px-6 py-8 shadow-2xl text-center">
       <h1 class="text-xl sm:text-2xl font-extrabold text-[#0b4bb3] tracking-tight uppercase">
         NAN SINAH KAN RA CANG
       </h1>
       <p class="text-xs sm:text-sm font-medium text-slate-600 mt-1.5 mb-6">
-       CCBC Mino Christmas Zaanvak Mi 
+        Driver &amp; Public Trip System
       </p>
 
       <div class="space-y-3.5">
         <a href="driver.html" class="w-full bg-[#0b4bb3] active:bg-[#083a8c] text-white font-extrabold py-3.5 px-4 rounded-xl text-sm tracking-wide flex items-center justify-center gap-2 shadow-sm transition">
-          <span>🚐</span>
+          <span>🚗</span>
           <span>DRIVER</span>
         </a>
 
         <button onclick="openPublicView()" class="w-full bg-[#199e3d] active:bg-[#148031] text-white font-extrabold py-3.5 px-4 rounded-xl text-sm tracking-wide flex items-center justify-center gap-2 shadow-sm transition">
           <span>👀</span>
-          <span>Mipi Zohnak</span>
+          <span>PUBLIC VIEW</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       SCREEN 2: LIVE PUBLIC VIEWER (Opens When Tapping PUBLIC VIEW)
-       ========================================================= -->
+  <!-- PUBLIC VIEWER SCREEN -->
   <div id="publicApp" class="hidden w-full max-w-lg mx-auto min-h-[100dvh] bg-slate-50 flex flex-col">
 
-    <!-- Sticky App Header -->
     <header class="bg-gradient-to-r from-blue-700 to-blue-600 text-white px-4 py-3.5 shadow-md flex items-center justify-between sticky top-0 z-30">
       <div class="flex items-center gap-2.5">
-        <button onclick="backToWelcome()" class="w-9 h-9 rounded-xl bg-white/15 active:bg-white/25 text-white flex items-center justify-center text-lg font-bold shrink-0" title="Back">
+        <button onclick="backToWelcome()" class="w-9 h-9 rounded-xl bg-white/15 active:bg-white/25 text-white flex items-center justify-center text-lg font-bold shrink-0">
           ←
         </button>
         <div>
           <h1 class="font-extrabold text-base tracking-tight leading-tight">NAN SINAH KAN RA CANG</h1>
-          <p class="text-[11px] text-blue-100">CCBC Mino Christmas Zaanvak Mi</p>
+          <p class="text-[11px] text-blue-100">Live Public Route Tracker</p>
         </div>
       </div>
-      <span id="liveBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-900/70 text-white shrink-0">
-        Connecting...
+      <span id="liveBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-lime-500 text-slate-950 shrink-0">
+        CURRENT
       </span>
     </header>
 
-    <!-- Main Mobile Content -->
     <main class="flex-1 px-3.5 py-4 space-y-4">
 
-      <!-- Next Destination & Live Status Banner -->
+      <!-- Active Stop & Status Banner -->
       <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-3">
             <span class="text-3xl">🏠</span>
             <div>
-              <p class="text-xs uppercase font-bold tracking-wider text-slate-400">Next Destination</p>
-              <h2 id="nextStopTitle" class="text-2xl font-extrabold text-slate-900 leading-snug">Kal rih lo mi...</h2>
+              <p class="text-xs uppercase font-bold tracking-wider text-slate-400">Current House</p>
+              <h2 id="currentHouseTitle" class="text-2xl font-extrabold text-slate-900 leading-snug">Waiting...</h2>
             </div>
           </div>
           <span id="lastUpdated" class="text-xs font-medium text-slate-400 shrink-0 pt-1">--:--</span>
         </div>
 
-        <div id="comingBanner" class="mt-3.5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-sm font-semibold flex items-center gap-2.5 leading-snug">
-          ⏳ Waiting for driver to start trip...
-        </div>
-      </section>
-
-      <!-- 3-Step Status Card -->
-      <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
-        <div class="relative pl-9 space-y-5 before:content-[''] before:absolute before:left-4 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200">
-
-          <!-- STEP 1 -->
-          <div class="relative">
-            <div class="absolute -left-9 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm font-bold shadow">✓</div>
-            <p class="text-sm font-extrabold text-slate-900">Atu Lio Kan Umnak Inn</p>
-            <p id="step1Text" class="text-sm text-slate-600 mt-0.5 leading-snug">Biakinn Ah Kan Um Ko Rih</p>
-          </div>
-
-          <!-- STEP 2 -->
-          <div class="relative">
-            <div class="absolute -left-9 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-bold ring-4 ring-blue-100">◉</div>
-            <p class="text-sm font-extrabold text-blue-700">Next, Kan Ratnak Ding Inn</p>
-            <p id="step2Text" class="text-sm text-slate-600 mt-0.5 leading-snug">Next stops on today's route are lined up below.</p>
-          </div>
-
-          <!-- STEP 3 -->
-          <div class="relative">
-            <div id="step3Icon" class="absolute -left-9 w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold">🚐</div>
-            <p id="step3Title" class="text-sm font-extrabold text-slate-500">Nan Inn Ah Ka Ra Lio Cang </p>
-            <p id="step3Text" class="text-sm text-slate-500 mt-0.5 leading-snug">We are coming to your house when your stop turns blue.</p>
-          </div>
+        <div id="comingBanner" class="mt-3.5 p-3.5 rounded-2xl bg-lime-50 border border-lime-200 text-lime-950 text-sm font-semibold flex items-center gap-2.5 leading-snug">
+          ● CURRENT — Before leaving
         </div>
 
-        <!-- ETA & Distance Cards -->
-        <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-slate-100">
+        <div class="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-slate-100">
           <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/60">
             <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-lg shrink-0">🕒</div>
             <div>
-              <p class="text-xs text-slate-500 font-medium">Phak Caan</p>
+              <p class="text-xs text-slate-500 font-medium">ETA</p>
               <p id="etaText" class="text-base font-extrabold text-slate-900">-- min</p>
             </div>
           </div>
           <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/60">
             <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-lg shrink-0">📍</div>
             <div>
-              <p class="text-xs text-slate-500 font-medium">A Hlat A Neih</p>
+              <p class="text-xs text-slate-500 font-medium">Distance</p>
               <p id="distText" class="text-base font-extrabold text-slate-900">-- mi</p>
             </div>
           </div>
-        </div>
-
-        <!-- Bottom Van Status -->
-        <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="text-2xl">🚐</span>
-            <span id="vanBottomStatus" class="text-sm font-extrabold text-slate-600">Waiting to start</span>
-          </div>
-          <span id="driverLabel" class="text-xs font-semibold text-slate-400">Driver 1</span>
         </div>
       </section>
 
@@ -143,12 +100,12 @@
           <h3 class="font-extrabold text-sm text-slate-800">🗺️ Live Driver Map</h3>
           <span class="text-xs text-blue-600 font-bold">● Auto-GPS</span>
         </div>
-        <div id="map" class="h-60 w-full z-10"></div>
+        <div id="map" class="h-56 w-full z-10"></div>
       </section>
 
-      <!-- Today's Stops -->
+      <!-- Houses Route List (Completed Houses Stay Visible as COMPLETED NOW) -->
       <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
-        <h3 class="font-extrabold text-sm text-slate-800 mb-3">📋 Tuzaan Kan Kal Nak Le Kan Dih Cang Mi Inn Hna</h3>
+        <h3 class="font-extrabold text-sm text-slate-800 mb-3">📋 Route Houses Status</h3>
         <div id="stopsList" class="space-y-2.5">
           <p class="text-sm text-slate-400">Loading stops...</p>
         </div>
@@ -160,11 +117,10 @@
           <h3 class="font-extrabold text-sm text-slate-800">🔔 Notification Messages</h3>
           <span class="text-xs text-emerald-600 font-bold">● Live</span>
         </div>
-        <div id="notificationList" class="space-y-2 max-h-44 overflow-y-auto"></div>
+        <div id="notificationList" class="space-y-2 max-h-40 overflow-y-auto"></div>
       </section>
     </main>
 
-    <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 px-4 py-3.5 safe-bottom flex justify-between items-center text-xs text-slate-500">
       <button onclick="backToWelcome()" class="text-slate-600 font-bold">← Home Screen</button>
       <a href="driver.html" class="text-blue-600 font-extrabold py-1 px-2">Driver Login →</a>
@@ -172,8 +128,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentTripState = null;
@@ -208,8 +164,7 @@
         loadInitialData();
         subscribeRealtime();
       } else {
-        if (currentStops.length) renderStops(currentStops);
-        if (currentTripState) renderTripState(currentTripState);
+        renderAll();
       }
     }
 
@@ -218,15 +173,22 @@
       document.getElementById('welcomeScreen').classList.remove('hidden');
     }
 
+    function getActiveAndNextHouse(stops) {
+      const completedCount = stops.filter(s => s.status === 'completed').length;
+      const activeHouse = stops[completedCount] || stops[stops.length - 1] || null;
+      const nextHouse = stops[completedCount + 1] || null;
+      return { activeHouse, nextHouse };
+    }
+
     async function drawLiveRouteLine() {
       if (!map || !currentTripState?.lat || !currentTripState?.lng) return;
-      const nextStop = currentStops.find(s => s.status !== 'completed' && s.lat && s.lng);
-      if (!nextStop) {
+      const { activeHouse } = getActiveAndNextHouse(currentStops);
+      if (!activeHouse || !activeHouse.lat || !activeHouse.lng) {
         if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
         return;
       }
       try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${currentTripState.lng},${currentTripState.lat};${nextStop.lng},${nextStop.lat}?overview=full&geometries=geojson`;
+        const url = `https://router.project-osrm.org/route/v1/driving/${currentTripState.lng},${currentTripState.lat};${activeHouse.lng},${activeHouse.lat}?overview=full&geometries=geojson`;
         const res = await fetch(url);
         const data = await res.json();
         if (data.routes && data.routes[0]) {
@@ -237,82 +199,66 @@
       } catch (e) {}
     }
 
-    function renderTripState(state) {
-      if (!state) return;
-      currentTripState = state;
-      document.getElementById('driverLabel').textContent = state.driver_name || 'Driver 1';
-      document.getElementById('step1Text').textContent = `Driver is at ${state.current_location_text || 'Starting Point'}`;
-      document.getElementById('etaText').textContent = `${state.eta_minutes ?? 0} min`;
-      document.getElementById('distText').textContent = `${state.distance_miles ?? 0} mi`;
-      document.getElementById('lastUpdated').textContent = new Date(state.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    function renderAll() {
+      const phase = currentTripState?.status || 'before_leaving';
+      const eta = currentTripState?.eta_minutes ?? 0;
+      const dist = currentTripState?.distance_miles ?? 0;
+      const { activeHouse, nextHouse } = getActiveAndNextHouse(currentStops);
+
+      document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'No stops';
+      document.getElementById('etaText').textContent = `${eta} min`;
+      document.getElementById('distText').textContent = `${dist} mi`;
+      if (currentTripState?.updated_at) {
+        document.getElementById('lastUpdated').textContent = new Date(currentTripState.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
 
       const badge = document.getElementById('liveBadge');
       const banner = document.getElementById('comingBanner');
-      const vanStatus = document.getElementById('vanBottomStatus');
-      const step3Icon = document.getElementById('step3Icon');
-      const step3Title = document.getElementById('step3Title');
 
-      if (state.status === 'active') {
-        badge.textContent = '● LIVE';
-        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-white animate-pulse shrink-0';
-        banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
-        banner.innerHTML = `🚐 <span>${state.latest_notification}</span>`;
-        vanStatus.textContent = 'Zaah Vahnak Kan Thawk Cang, Kan Ra Lio Cang';
-        vanStatus.className = 'text-sm font-extrabold text-emerald-600';
-        step3Icon.className = 'absolute -left-9 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-bold shadow animate-bounce';
-        step3Title.className = 'text-sm font-extrabold text-blue-700';
-      } else if (state.status === 'paused') {
-        badge.textContent = 'PAUSED';
+      if (phase === 'coming' || phase === 'coming_again') {
+        const label = phase === 'coming_again' ? `CURRENT → COMING + ETA (${eta}m)` : `COMING + ETA (${eta}m)`;
+        badge.textContent = label;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-blue-900 text-white shrink-0';
+        banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
+        banner.innerHTML = `🚗 <span>${currentTripState?.latest_notification || `COMING + ETA: ${eta} min (${dist} mi)`}</span>`;
+      } else if (phase === 'arrived') {
+        badge.textContent = 'ARRIVED';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white shrink-0';
         banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
-        banner.innerHTML = `⏸️ <span>${state.latest_notification}</span>`;
-        vanStatus.textContent = 'Lampi Ah Kan I Din Ta';
-        vanStatus.className = 'text-sm font-extrabold text-amber-600';
-      } else if (state.status === 'completed') {
-        badge.textContent = 'DONE';
-        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shrink-0';
-        banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
-        banner.innerHTML = `✅ <span> Kan Dih Cang Mi Inn Paawl </span>`;
-        vanStatus.textContent = 'All stops arrived';
+        banner.innerHTML = `🏠 <span>${currentTripState?.latest_notification || 'Driver has ARRIVED at current house'}</span>`;
+      } else if (phase === 'done') {
+        badge.textContent = 'COMPLETED NOW';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-purple-600 text-white shrink-0';
+        banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-purple-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
+        banner.innerHTML = `✓ <span>${currentTripState?.latest_notification || 'COMPLETED NOW'}</span>`;
       } else {
-        badge.textContent = 'STANDBY';
-        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-700 text-white shrink-0';
-        banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 text-sm font-semibold flex items-center gap-2.5 leading-snug';
-        banner.innerHTML = `🛑 <span>Zaan Vahnak Kan Thawk Rih Lo</span>`;
-        vanStatus.textContent = 'Zaan Vahnak Kan Thawk Rih Lo';
-        vanStatus.className = 'text-sm font-extrabold text-slate-500';
+        badge.textContent = 'CURRENT';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-lime-400 text-slate-950 shrink-0';
+        banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-lime-50 border border-lime-200 text-lime-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
+        banner.innerHTML = `● <span>${currentTripState?.latest_notification || 'Before leaving — CURRENT house active'}</span>`;
       }
 
-      if (map && state.lat && state.lng) {
-        const coords = [state.lat, state.lng];
-        if (!driverMarker) {
-          driverMarker = L.marker(coords, { icon: vanIcon }).addTo(map).bindPopup('🚐 Driver Current Location');
-        } else {
-          driverMarker.setLatLng(coords);
-        }
+      if (map && currentTripState?.lat && currentTripState?.lng) {
+        const coords = [currentTripState.lat, currentTripState.lng];
+        if (!driverMarker) driverMarker = L.marker(coords, { icon: vanIcon }).addTo(map);
+        else driverMarker.setLatLng(coords);
         map.setView(coords, 14);
-        drawLiveRouteLine();
       }
-    }
-
-    function renderStops(stops) {
-      currentStops = stops;
-      const nextStop = stops.find(s => s.status !== 'completed');
-      const afterNext = stops.filter(s => s.status !== 'completed')[1];
-
-      document.getElementById('nextStopTitle').textContent = nextStop ? nextStop.house_name : 'Route Completed';
-      document.getElementById('step3Text').textContent = nextStop
-        ? `${nextStop.house_name} Nan Inn Lei Ah Ka Ra Cang (${nextStop.address})`
-        : 'Kan Kal Nak Ding Inn Kan Dih Cang ';
-      document.getElementById('step2Text').textContent = afterNext
-        ? ` ${nextStop.house_name} Te Inn Kan Dih In, ${afterNext.house_name} Nan Inn Ah Ka Ra Lai.`
-        : 'Kal Nak Ding Inn Kan Dih Cang ';
 
       if (stopMarkersLayer) {
         stopMarkersLayer.clearLayers();
-        stops.forEach((s, idx) => {
+        currentStops.forEach((s, idx) => {
           if (s.lat && s.lng) {
-            const color = s.status === 'completed' ? '#10b981' : (nextStop && s.id === nextStop.id ? '#2563eb' : '#64748b');
+            const isCur = activeHouse && s.id === activeHouse.id;
+            const isNxt = nextHouse && s.id === nextHouse.id;
+            let color = '#94a3b8';
+            if (isCur) {
+              color = phase === 'done' ? '#9333ea' : (phase === 'arrived' ? '#f59e0b' : (phase === 'before_leaving' ? '#84cc16' : '#2563eb'));
+            } else if (isNxt) {
+              color = '#2563eb';
+            } else if (s.status === 'completed') {
+              color = '#9333ea';
+            }
             const pinIcon = L.divIcon({
               html: `<div style="background:${color};color:white;border:2px solid white;border-radius:9999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;box-shadow:0 1px 4px rgba(0,0,0,0.3);">${idx + 1}</div>`,
               className: '', iconSize: [28, 28], iconAnchor: [14, 14]
@@ -324,36 +270,69 @@
       drawLiveRouteLine();
 
       const container = document.getElementById('stopsList');
-      if (!stops.length) {
+      if (!currentStops.length) {
         container.innerHTML = '<p class="text-sm text-slate-400">No houses added yet.</p>';
         return;
       }
 
-      container.innerHTML = stops.map((stop, idx) => {
-        let badge = '<span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full shrink-0">Kan Kal Rih Lo</span>';
-        let rowBg = 'bg-white border-slate-200';
-        let numBg = 'bg-slate-400';
+      container.innerHTML = currentStops.map((stop, idx) => {
+        const isCur = activeHouse && stop.id === activeHouse.id;
+        const isNxt = nextHouse && stop.id === nextHouse.id;
 
-        if (stop.status === 'completed') {
-          badge = '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full shrink-0"> Kan Kal Cnag</span>';
-          rowBg = 'bg-emerald-50/40 border-emerald-200';
-          numBg = 'bg-emerald-500';
-        } else if (nextStop && stop.id === nextStop.id) {
-          badge = '<span class="text-xs font-bold text-white bg-blue-600 px-3 py-1 rounded-full shrink-0">• Next, Kal Nak Ding</span>';
-          rowBg = 'bg-blue-50 border-blue-400 ring-1 ring-blue-200';
-          numBg = 'bg-blue-600';
+        let statusText = 'PENDING';
+        let badgeClass = 'bg-slate-100 text-slate-600';
+        let dotColor = 'bg-slate-400';
+        let cardClass = 'bg-white border-slate-200';
+
+        if (isCur) {
+          if (phase === 'before_leaving') {
+            statusText = 'CURRENT';
+            badgeClass = 'bg-lime-500 text-white';
+            dotColor = 'bg-lime-500';
+            cardClass = 'bg-lime-50/40 border-lime-400';
+          } else if (phase === 'coming') {
+            statusText = `COMING + ETA (${eta}m)`;
+            badgeClass = 'bg-blue-600 text-white';
+            dotColor = 'bg-blue-600';
+            cardClass = 'bg-blue-50/50 border-blue-400';
+          } else if (phase === 'arrived') {
+            statusText = 'ARRIVED';
+            badgeClass = 'bg-amber-500 text-white';
+            dotColor = 'bg-amber-500';
+            cardClass = 'bg-amber-50/50 border-amber-400';
+          } else if (phase === 'done') {
+            statusText = 'COMPLETED NOW';
+            badgeClass = 'bg-purple-600 text-white';
+            dotColor = 'bg-purple-600';
+            cardClass = 'bg-purple-50/50 border-purple-400';
+          } else if (phase === 'coming_again') {
+            statusText = `CURRENT → COMING + ETA (${eta}m)`;
+            badgeClass = 'bg-blue-600 text-white';
+            dotColor = 'bg-lime-500';
+            cardClass = 'bg-blue-50/50 border-blue-400';
+          }
+        } else if (isNxt) {
+          statusText = 'NEXT';
+          badgeClass = 'bg-blue-600 text-white';
+          dotColor = 'bg-blue-600';
+          cardClass = 'bg-blue-50/30 border-blue-300';
+        } else if (stop.status === 'completed') {
+          statusText = 'COMPLETED NOW';
+          badgeClass = 'bg-purple-600 text-white';
+          dotColor = 'bg-purple-600';
+          cardClass = 'bg-purple-50/30 border-purple-200';
         }
 
         return `
-          <div class="p-3.5 rounded-2xl border ${rowBg} flex items-center justify-between gap-2.5">
+          <div class="p-3.5 rounded-2xl border ${cardClass} flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="w-7 h-7 rounded-full ${numBg} text-white text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="w-3.5 h-3.5 rounded-full ${dotColor} shrink-0"></span>
               <div class="min-w-0">
-                <p class="font-extrabold text-sm text-slate-900 truncate">${stop.house_name}</p>
+                <p class="font-extrabold text-sm text-slate-900 truncate">${idx + 1}. ${stop.house_name}</p>
                 <p class="text-xs text-slate-500 truncate">${stop.address}</p>
               </div>
             </div>
-            ${badge}
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${badgeClass} shrink-0">${statusText}</span>
           </div>
         `;
       }).join('');
@@ -376,18 +355,23 @@
     async function loadInitialData() {
       const { data: state } = await db.from('trip_state').select('*').eq('id', 1).single();
       const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
-      renderStops(stops || []);
-      renderTripState(state);
+      currentTripState = state;
+      currentStops = stops || [];
+      renderAll();
       const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(10);
       renderNotifications(notifs || []);
     }
 
     function subscribeRealtime() {
       db.channel('public-live-board')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_state' }, payload => renderTripState(payload.new))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_state' }, payload => {
+          currentTripState = payload.new;
+          renderAll();
+        })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'stops' }, async () => {
           const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
-          renderStops(stops || []);
+          currentStops = stops || [];
+          renderAll();
         })
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, async () => {
           const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(10);
@@ -396,7 +380,6 @@
         .subscribe();
     }
 
-    // Optional: if someone opens ?view=public, jump straight to the public tracker
     if (new URLSearchParams(window.location.search).get('view') === 'public') {
       openPublicView();
     }
