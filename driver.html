@@ -2,20 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Driver App — Coming To You</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 8px); }
+    .content-pad { padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 84px); }
+  </style>
 </head>
-<body class="bg-slate-200 text-slate-800 min-h-screen font-sans flex justify-center">
+<body class="bg-slate-100 text-slate-900 min-h-[100dvh] font-sans antialiased">
 
-  <div class="w-full max-w-md bg-slate-50 min-h-screen shadow-2xl flex flex-col justify-between border-x border-slate-300 relative">
+  <div class="w-full max-w-lg mx-auto min-h-[100dvh] bg-slate-50 flex flex-col">
 
-    <!-- SCREEN 1: DRIVER LOGIN (Sky-Blue Mockup Design) -->
-    <div id="loginView" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 p-6">
-      <div class="pt-10 text-center">
+    <!-- DRIVER LOGIN SCREEN -->
+    <div id="loginView" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 px-5 py-8">
+      <div class="pt-4 text-center">
         <div class="w-20 h-20 bg-blue-600 text-white rounded-3xl mx-auto flex items-center justify-center text-4xl shadow-lg border-2 border-white">
           🚐
         </div>
@@ -23,182 +28,184 @@
         <p class="text-sm font-semibold text-slate-600 mt-1">Driver Login</p>
       </div>
 
-      <form id="loginForm" class="bg-white/95 backdrop-blur rounded-3xl p-5 shadow-xl border border-white space-y-3.5 my-auto">
-        <div class="flex items-center border border-slate-200 rounded-xl px-3 bg-slate-50">
-          <span class="text-slate-400 mr-2">👤</span>
-          <input type="email" id="email" placeholder="Driver ID (Email)" required class="w-full py-3 bg-transparent text-sm focus:outline-none" />
+      <form id="loginForm" class="bg-white/95 backdrop-blur rounded-3xl p-5 shadow-xl border border-white space-y-4 my-6">
+        <div class="flex items-center border border-slate-300 rounded-2xl px-3.5 bg-slate-50">
+          <span class="text-slate-400 mr-2.5 text-lg">👤</span>
+          <input type="email" id="email" placeholder="Driver ID (Email)" required class="w-full py-3.5 bg-transparent text-base focus:outline-none" />
         </div>
-        <div class="flex items-center border border-slate-200 rounded-xl px-3 bg-slate-50">
-          <span class="text-slate-400 mr-2">🔒</span>
-          <input type="password" id="password" placeholder="Password" required class="w-full py-3 bg-transparent text-sm focus:outline-none" />
+        <div class="flex items-center border border-slate-300 rounded-2xl px-3.5 bg-slate-50">
+          <span class="text-slate-400 mr-2.5 text-lg">🔒</span>
+          <input type="password" id="password" placeholder="Password" required class="w-full py-3.5 bg-transparent text-base focus:outline-none" />
         </div>
-        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm shadow-md">
+        <button type="submit" class="w-full bg-blue-600 active:bg-blue-700 text-white font-extrabold py-4 rounded-2xl text-base shadow-md">
           Login
         </button>
-        <p id="loginError" class="text-xs text-red-600 text-center hidden"></p>
+        <p id="loginError" class="text-sm text-red-600 text-center hidden font-medium"></p>
       </form>
 
-      <div class="text-center pb-4">
-        <div class="text-4xl mb-2">🚐💨</div>
-        <a href="index.html" class="text-xs font-bold text-blue-700 underline">← Open Public Viewer Page</a>
+      <div class="text-center pb-2">
+        <a href="index.html" class="inline-block py-2 px-4 text-sm font-bold text-blue-700 underline">← Open Public Viewer Page</a>
       </div>
     </div>
 
     <!-- LOGGED-IN DRIVER SHELL -->
-    <div id="dashboardView" class="hidden flex-1 flex flex-col justify-between">
+    <div id="dashboardView" class="hidden flex-1 flex flex-col">
 
-      <!-- Top Header -->
+      <!-- Sticky Top Header -->
       <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-        <span id="gpsStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">GPS Starting...</span>
+        <span id="gpsStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">GPS Starting...</span>
         <h1 id="headerTitle" class="font-extrabold text-base text-slate-900">Driver Dashboard</h1>
-        <button id="logoutBtn" class="text-xs font-bold text-rose-600">Logout</button>
+        <button id="logoutBtn" class="text-xs font-extrabold text-rose-600 py-1.5 px-2">Logout</button>
       </header>
 
-      <!-- TAB 1: HOME (Mockup Screen 2: Driver Home) -->
-      <div id="tab-home" class="flex-1 p-4 space-y-3.5 overflow-y-auto pb-24">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3.5">
-          <div class="w-16 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-3xl">🚐</div>
-          <div>
-            <h2 id="driverGreeting" class="font-extrabold text-base text-slate-900">Hello, Driver</h2>
+      <!-- TAB 1: HOME -->
+      <div id="tab-home" class="flex-1 px-4 pt-4 space-y-3.5 overflow-y-auto content-pad">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+          <div class="w-16 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-3xl shrink-0">🚐</div>
+          <div class="min-w-0">
+            <h2 id="driverGreeting" class="font-extrabold text-lg text-slate-900 truncate">Hello, Driver</h2>
             <p id="tripActivePill" class="text-xs font-bold text-slate-500 mt-0.5">● Standby</p>
           </div>
         </div>
 
-        <!-- Current Location Card -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-base">📍</div>
-          <div>
-            <p class="text-[11px] text-slate-400 font-semibold">Current Location</p>
-            <p id="homeCurrentLoc" class="font-extrabold text-sm text-slate-800">Detecting street...</p>
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">📍</div>
+          <div class="min-w-0">
+            <p class="text-xs text-slate-400 font-semibold">Current Location</p>
+            <p id="homeCurrentLoc" class="font-extrabold text-base text-slate-900 truncate">Detecting street...</p>
           </div>
         </div>
 
-        <!-- Next Stop Card -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-base">🏠</div>
-          <div>
-            <p class="text-[11px] text-slate-400 font-semibold">Next Stop</p>
-            <p id="homeNextStop" class="font-extrabold text-sm text-slate-800">No stops yet</p>
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xl shrink-0">🏠</div>
+          <div class="min-w-0">
+            <p class="text-xs text-slate-400 font-semibold">Next Stop</p>
+            <p id="homeNextStop" class="font-extrabold text-base text-slate-900 truncate">No stops yet</p>
           </div>
         </div>
 
-        <!-- ETA & Distance Pair -->
         <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">🕒</div>
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">🕒</div>
             <div>
-              <p class="text-[11px] text-slate-400 font-semibold">ETA</p>
-              <p id="homeEta" class="font-extrabold text-base text-slate-900">-- min</p>
+              <p class="text-xs text-slate-400 font-semibold">ETA</p>
+              <p id="homeEta" class="font-extrabold text-lg text-slate-900">-- min</p>
             </div>
           </div>
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-base">📍</div>
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-lg shrink-0">📍</div>
             <div>
-              <p class="text-[11px] text-slate-400 font-semibold">Distance</p>
-              <p id="homeDist" class="font-extrabold text-base text-slate-900">-- mi</p>
+              <p class="text-xs text-slate-400 font-semibold">Distance</p>
+              <p id="homeDist" class="font-extrabold text-lg text-slate-900">-- mi</p>
             </div>
           </div>
         </div>
 
-        <!-- Big Green Start Trip + Pause / Arrived Buttons (Exact Mockup Layout) -->
-        <div class="space-y-2.5 pt-1">
-          <button onclick="setTripStatus('active')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-md flex items-center justify-center gap-2">
+        <!-- Large Thumb-Friendly Action Buttons -->
+        <div class="space-y-3 pt-1">
+          <button onclick="setTripStatus('active')" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-extrabold py-4 rounded-2xl text-base shadow-md flex items-center justify-center gap-2">
             ▶ Start Trip
           </button>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="setTripStatus('paused')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-3 rounded-2xl text-sm flex items-center justify-center gap-1.5">
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="setTripStatus('paused')" class="bg-slate-200 active:bg-slate-300 text-slate-800 font-extrabold py-4 rounded-2xl text-base flex items-center justify-center gap-2">
               ⏸ Pause
             </button>
-            <button onclick="markNextArrived()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow flex items-center justify-center gap-1.5">
+            <button onclick="markNextArrived()" class="bg-blue-600 active:bg-blue-700 text-white font-extrabold py-4 rounded-2xl text-base shadow flex items-center justify-center gap-2">
               ✓ Arrived
             </button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: STOPS (Mockup Screens 3 & 4: Today's Stops + Add House/Stop) -->
-      <div id="tab-stops" class="hidden flex-1 p-4 space-y-4 overflow-y-auto pb-24">
+      <!-- TAB 2: STOPS -->
+      <div id="tab-stops" class="hidden flex-1 px-4 pt-4 space-y-4 overflow-y-auto content-pad">
         <div class="flex items-center justify-between">
-          <h2 class="font-extrabold text-base text-slate-900">Today's Stops</h2>
-          <button onclick="toggleAddModal(true)" class="w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-lg flex items-center justify-center shadow">+</button>
+          <h2 class="font-extrabold text-lg text-slate-900">Today's Stops</h2>
+          <button onclick="document.getElementById('addStopCard').scrollIntoView({behavior:'smooth'})" class="px-3.5 py-2 rounded-full bg-blue-600 text-white font-bold text-xs shadow">
+            + Add House
+          </button>
         </div>
 
         <div id="driverStopsList" class="space-y-2.5"></div>
 
-        <!-- Add House / Stop Form Card (Mockup Screen 4) -->
-        <div id="addStopCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-          <h3 class="font-extrabold text-sm text-slate-900">➕ Add House / Stop</h3>
+        <!-- Add House Card (16px inputs prevent mobile zoom) -->
+        <div id="addStopCard" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3.5">
+          <h3 class="font-extrabold text-base text-slate-900">➕ Add House / Stop</h3>
           <div>
-            <label class="text-[11px] font-bold text-slate-500">House / Owner Name *</label>
-            <input id="houseName" type="text" placeholder="Smith House" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5 text-xs bg-slate-50" />
+            <label class="text-xs font-bold text-slate-500">House / Owner Name *</label>
+            <input id="houseName" type="text" placeholder="Smith House" class="w-full mt-1 border border-slate-300 rounded-2xl px-3.5 py-3 text-base bg-slate-50" />
           </div>
           <div>
-            <label class="text-[11px] font-bold text-slate-500">Destination (Address / Location) *</label>
-            <input id="houseAddr" type="text" placeholder="1913 Darbywine Dr, Charlotte, NC 28216" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5 text-xs bg-slate-50" />
+            <label class="text-xs font-bold text-slate-500">Full Address (Include Space & City) *</label>
+            <input id="houseAddr" type="text" placeholder="1913 Darbywine Dr, Charlotte, NC 28216" class="w-full mt-1 border border-slate-300 rounded-2xl px-3.5 py-3 text-base bg-slate-50" />
           </div>
           <div>
-            <label class="text-[11px] font-bold text-slate-500">Note (Optional)</label>
-            <input id="houseNote" type="text" placeholder="Leave at front door." class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5 text-xs bg-slate-50" />
+            <label class="text-xs font-bold text-slate-500">Note (Optional)</label>
+            <input id="houseNote" type="text" placeholder="Leave at front door." class="w-full mt-1 border border-slate-300 rounded-2xl px-3.5 py-3 text-base bg-slate-50" />
           </div>
-          <button id="saveStopBtn" onclick="addStop()" class="w-full bg-blue-600 text-white font-extrabold py-3 rounded-xl text-xs shadow">
+          <button id="saveStopBtn" onclick="addStop()" class="w-full bg-blue-600 active:bg-blue-700 text-white font-extrabold py-4 rounded-2xl text-base shadow">
             💾 Save Stop
           </button>
         </div>
       </div>
 
-      <!-- TAB 3: MAP (Mockup Screen 5: Trip Map) -->
-      <div id="tab-map" class="hidden flex-1 flex flex-col relative pb-16">
-        <div id="driverMap" class="flex-1 w-full min-h-[420px] z-10"></div>
-        <div class="bg-white p-3.5 border-t border-slate-200 flex items-center justify-between z-20">
-          <div>
-            <p class="text-[11px] text-slate-400 font-semibold">To: <span id="mapNextName" class="text-slate-800 font-bold">—</span></p>
-            <p class="text-xs font-extrabold text-blue-700 mt-0.5">ETA: <span id="mapEta">-- min</span> • Distance: <span id="mapDist">-- mi</span></p>
+      <!-- TAB 3: MAP -->
+      <div id="tab-map" class="hidden flex-1 flex flex-col content-pad">
+        <div id="driverMap" class="flex-1 w-full min-h-[55dvh] z-10"></div>
+        <div class="bg-white p-4 border-t border-slate-200 flex items-center justify-between gap-3 z-20">
+          <div class="min-w-0">
+            <p class="text-xs text-slate-400 font-semibold truncate">To: <span id="mapNextName" class="text-slate-900 font-extrabold">—</span></p>
+            <p class="text-sm font-extrabold text-blue-700 mt-0.5"><span id="mapEta">-- min</span> • <span id="mapDist">-- mi</span></p>
           </div>
-          <button onclick="markNextArrived()" class="bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl">✓ Arrived</button>
+          <button onclick="markNextArrived()" class="bg-blue-600 active:bg-blue-700 text-white text-sm font-extrabold px-5 py-3 rounded-2xl shrink-0 shadow">
+            ✓ Arrived
+          </button>
         </div>
       </div>
 
-      <!-- TAB 4: MORE (Notifications & Route Reset) -->
-      <div id="tab-more" class="hidden flex-1 p-4 space-y-4 overflow-y-auto pb-24">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
-          <h3 class="font-extrabold text-sm text-slate-900">🔔 Send Customer Notification</h3>
-          <input id="notifInput" type="text" placeholder="e.g. Running 5 mins early!" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-xs" />
-          <button onclick="sendCustomNotification()" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs">Send Live Update</button>
+      <!-- TAB 4: MORE -->
+      <div id="tab-more" class="hidden flex-1 px-4 pt-4 space-y-4 overflow-y-auto content-pad">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="font-extrabold text-base text-slate-900">🔔 Send Customer Notification</h3>
+          <input id="notifInput" type="text" placeholder="e.g. Running 5 mins early!" class="w-full border border-slate-300 rounded-2xl px-3.5 py-3 text-base" />
+          <button onclick="sendCustomNotification()" class="w-full bg-blue-600 active:bg-blue-700 text-white font-extrabold py-3.5 rounded-2xl text-base">
+            Send Live Update
+          </button>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
-          <h3 class="font-extrabold text-sm text-slate-900">📍 Manual Street Label</h3>
-          <div class="flex gap-2">
-            <input id="locInput" type="text" placeholder="Auto-filled by GPS" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs" />
-            <button onclick="updateStreetLabel()" class="bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Set</button>
-          </div>
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="font-extrabold text-base text-slate-900">📍 Manual Street Label</h3>
+          <input id="locInput" type="text" placeholder="Auto-filled by GPS" class="w-full border border-slate-300 rounded-2xl px-3.5 py-3 text-base" />
+          <button onclick="updateStreetLabel()" class="w-full bg-slate-800 active:bg-slate-900 text-white py-3.5 rounded-2xl text-base font-extrabold">
+            Set Street Name
+          </button>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
-          <h3 class="font-extrabold text-sm text-rose-600">Route Reset</h3>
-          <button onclick="resetAllStops()" class="w-full bg-rose-50 border border-rose-200 text-rose-700 font-bold py-2.5 rounded-xl text-xs">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="font-extrabold text-base text-rose-600">Route Reset</h3>
+          <button onclick="resetAllStops()" class="w-full bg-rose-50 active:bg-rose-100 border border-rose-200 text-rose-700 font-extrabold py-3.5 rounded-2xl text-base">
             Clear All Stops for New Day
           </button>
         </div>
       </div>
 
-      <!-- BOTTOM NAVIGATION BAR (Exact Mockup Tabs: Home, Stops, Map, More) -->
-      <nav class="bg-white border-t border-slate-200 grid grid-cols-4 py-2 text-center fixed bottom-0 w-full max-w-md z-30">
-        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-blue-600 font-bold">
-          <span class="text-lg">🏠</span>
-          <span class="text-[10px] mt-0.5">Home</span>
+      <!-- FIXED BOTTOM TAB BAR WITH SAFE-AREA PADDING -->
+      <nav class="bg-white border-t border-slate-200 grid grid-cols-4 pt-2.5 safe-bottom text-center fixed bottom-0 left-0 right-0 max-w-lg mx-auto z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center text-blue-600 font-extrabold py-1">
+          <span class="text-xl leading-none">🏠</span>
+          <span class="text-xs mt-1">Home</span>
         </button>
-        <button onclick="switchTab('stops')" id="nav-stops" class="flex flex-col items-center text-slate-400 font-semibold">
-          <span class="text-lg">📋</span>
-          <span class="text-[10px] mt-0.5">Stops</span>
+        <button onclick="switchTab('stops')" id="nav-stops" class="flex flex-col items-center justify-center text-slate-400 font-semibold py-1">
+          <span class="text-xl leading-none">📋</span>
+          <span class="text-xs mt-1">Stops</span>
         </button>
-        <button onclick="switchTab('map')" id="nav-map" class="flex flex-col items-center text-slate-400 font-semibold">
-          <span class="text-lg">🗺️</span>
-          <span class="text-[10px] mt-0.5">Map</span>
+        <button onclick="switchTab('map')" id="nav-map" class="flex flex-col items-center justify-center text-slate-400 font-semibold py-1">
+          <span class="text-xl leading-none">🗺️</span>
+          <span class="text-xs mt-1">Map</span>
         </button>
-        <button onclick="switchTab('more')" id="nav-more" class="flex flex-col items-center text-slate-400 font-semibold">
-          <span class="text-lg">•••</span>
-          <span class="text-[10px] mt-0.5">More</span>
+        <button onclick="switchTab('more')" id="nav-more" class="flex flex-col items-center justify-center text-slate-400 font-semibold py-1">
+          <span class="text-xl leading-none">•••</span>
+          <span class="text-xs mt-1">More</span>
         </button>
       </nav>
     </div>
@@ -221,16 +228,12 @@
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         const nav = document.getElementById(`nav-${t}`);
         nav.className = t === tab
-          ? 'flex flex-col items-center text-blue-600 font-bold'
-          : 'flex flex-col items-center text-slate-400 font-semibold';
+          ? 'flex flex-col items-center justify-center text-blue-600 font-extrabold py-1'
+          : 'flex flex-col items-center justify-center text-slate-400 font-semibold py-1';
       });
       const titles = { home: 'Driver Dashboard', stops: "Today's Stops", map: 'Trip Map', more: 'More Controls' };
       document.getElementById('headerTitle').textContent = titles[tab];
       if (tab === 'map') initDriverMap();
-    }
-
-    function toggleAddModal(scroll) {
-      if (scroll) document.getElementById('addStopCard').scrollIntoView({ behavior: 'smooth' });
     }
 
     function initDriverMap() {
@@ -337,14 +340,14 @@
         async (pos) => {
           lastGpsPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           const badge = document.getElementById('gpsStatusBadge');
-          badge.textContent = '● Live GPS + OSRM';
-          badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+          badge.textContent = '● Live GPS';
+          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
           await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, false);
         },
         () => {
           const badge = document.getElementById('gpsStatusBadge');
-          badge.textContent = 'Allow Location in Chrome';
-          badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+          badge.textContent = 'Allow Location';
+          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
         },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
       );
@@ -383,7 +386,7 @@
       if (!input.value.trim()) return;
       await postNotification(input.value.trim());
       input.value = '';
-      alert('Notification sent to all viewers!');
+      alert('Notification sent!');
     }
 
     async function geocodeAddress(address) {
@@ -472,22 +475,22 @@
       list.innerHTML = cachedStops.map((s, i) => {
         const isNext = nextStop && s.id === nextStop.id;
         const badge = s.status === 'completed'
-          ? '<span class="text-[11px] font-bold text-emerald-600">✓ Completed</span>'
-          : (isNext ? '<span class="text-[11px] font-bold text-blue-600">• Next Stop</span>' : '<span class="text-[11px] text-slate-400">Waiting</span>');
+          ? '<span class="text-xs font-bold text-emerald-600">✓ Completed</span>'
+          : (isNext ? '<span class="text-xs font-bold text-blue-600">• Next Stop</span>' : '<span class="text-xs text-slate-400">Waiting</span>');
         return `
-          <div class="p-3 bg-white border ${isNext ? 'border-blue-400 bg-blue-50/40' : 'border-slate-200'} rounded-2xl flex items-center justify-between shadow-sm">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full ${s.status === 'completed' ? 'bg-emerald-500' : (isNext ? 'bg-blue-600' : 'bg-slate-400')} text-white text-xs font-bold flex items-center justify-center">${i + 1}</span>
-              <div>
-                <p class="font-extrabold text-xs text-slate-900">${s.house_name} ${s.lat ? '📍' : '⚠️'}</p>
-                <p class="text-[11px] text-slate-500">${s.address}</p>
+          <div class="p-3.5 bg-white border ${isNext ? 'border-blue-400 bg-blue-50/40' : 'border-slate-200'} rounded-2xl flex items-center justify-between gap-2 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-full ${s.status === 'completed' ? 'bg-emerald-500' : (isNext ? 'bg-blue-600' : 'bg-slate-400')} text-white text-xs font-extrabold flex items-center justify-center shrink-0">${i + 1}</span>
+              <div class="min-w-0">
+                <p class="font-extrabold text-sm text-slate-900 truncate">${s.house_name} ${s.lat ? '📍' : '⚠️'}</p>
+                <p class="text-xs text-slate-500 truncate">${s.address}</p>
                 ${badge}
               </div>
             </div>
-            <div class="flex items-center gap-1">
-              <button onclick="moveStop(${i}, -1)" class="px-2 py-1 bg-slate-100 rounded-lg text-xs">↑</button>
-              <button onclick="moveStop(${i}, 1)" class="px-2 py-1 bg-slate-100 rounded-lg text-xs">↓</button>
-              <button onclick="deleteStop('${s.id}')" class="px-2 py-1 bg-rose-100 text-rose-700 rounded-lg text-xs">✕</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="moveStop(${i}, -1)" class="w-9 h-9 bg-slate-100 active:bg-slate-200 rounded-xl text-sm font-bold">↑</button>
+              <button onclick="moveStop(${i}, 1)" class="w-9 h-9 bg-slate-100 active:bg-slate-200 rounded-xl text-sm font-bold">↓</button>
+              <button onclick="deleteStop('${s.id}')" class="w-9 h-9 bg-rose-100 active:bg-rose-200 text-rose-700 rounded-xl text-sm font-bold">✕</button>
             </div>
           </div>
         `;
