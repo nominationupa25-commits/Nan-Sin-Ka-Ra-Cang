@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NAN SINAH KAN RA CANG — Driver & Public Trip System</title>
+  <title>NAN SINAH KAN RA CANG — Christmas Zaanvah Nak</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -22,7 +22,7 @@
         NAN SINAH KAN RA CANG
       </h1>
       <p class="text-xs sm:text-sm font-medium text-slate-600 mt-1.5 mb-6">
-        Driver &amp; Public Trip System
+        CCBC Mino Zaanvah Nak
       </p>
 
       <div class="space-y-3.5">
@@ -48,8 +48,8 @@
           ←
         </button>
         <div>
-          <h1 class="font-extrabold text-base tracking-tight leading-tight">NAN SINAH KAN RA CANG</h1>
-          <p class="text-[11px] text-blue-100">Live Public Route Tracker</p>
+          <h1 class="font-extrabold text-base tracking-tight leading-tight">CHRISTMAS ZAANVAH NAK</h1>
+          <p class="text-[11px] text-blue-100">Nan Sinah Kan Ra Cang</p>
         </div>
       </div>
       <span id="liveBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-lime-500 text-slate-950 shrink-0">
@@ -128,8 +128,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentTripState = null;
