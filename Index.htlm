@@ -35,7 +35,7 @@
         <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Driver Status</span>
         <span id="lastUpdated" class="text-xs text-slate-400">Just now</span>
       </div>
-      <div id="comingBanner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold text-base flex items-center gap-2">
+      <div id="comingBanner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold text-sm flex items-center gap-2">
         ⏳ Waiting for driver to start trip...
       </div>
 
@@ -51,20 +51,20 @@
         </div>
       </div>
 
-      <!-- ETA & Distance -->
+      <!-- Automatic Road ETA & Distance -->
       <div class="grid grid-cols-2 gap-3 mt-3">
-        <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl">
+        <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
           <span>🕒</span>
           <div>
-            <p class="text-[11px] text-slate-500">Est. Arrival</p>
-            <p id="etaText" class="font-bold text-sm">-- min</p>
+            <p class="text-[11px] text-slate-500">Auto Road ETA</p>
+            <p id="etaText" class="font-bold text-sm text-blue-700">-- min</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl">
-          <span>📏</span>
+        <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+          <span>🛣️</span>
           <div>
-            <p class="text-[11px] text-slate-500">Distance</p>
-            <p id="distText" class="font-bold text-sm">-- mi</p>
+            <p class="text-[11px] text-slate-500">Road Distance</p>
+            <p id="distText" class="font-bold text-sm text-blue-700">-- mi</p>
           </div>
         </div>
       </div>
@@ -83,13 +83,13 @@
       </div>
     </section>
 
-    <!-- 3. Live Driver Map -->
+    <!-- 3. Live Driver Map + Road Route Line -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="px-4 py-2.5 border-b border-slate-100 flex justify-between items-center">
-        <h2 class="font-bold text-sm text-slate-700">🗺️ Live Driver Location</h2>
+        <h2 class="font-bold text-sm text-slate-700">🗺️ Live Driver & Road Route</h2>
         <span id="driverLabel" class="text-xs text-slate-500">Driver 1</span>
       </div>
-      <div id="map" class="h-56 w-full z-10"></div>
+      <div id="map" class="h-64 w-full z-10"></div>
     </section>
 
     <!-- 4. Direct Route & Stop Order (No Search Needed) -->
@@ -106,23 +106,59 @@
   </main>
 
   <script>
-    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentTripState = null;
+    let currentStops = [];
 
     // Initialize Map
     const map = L.map('map').setView([39.8283, -98.5795], 13);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap'
     }).addTo(map);
+
     let driverMarker = null;
+    let routeLine = null;
+    const stopMarkersLayer = L.layerGroup().addTo(map);
+
+    const vanIcon = L.divIcon({
+      html: '<div style="background:#1d4ed8;color:white;border:2px solid white;border-radius:9999px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,0.35);">🚐</div>',
+      className: '',
+      iconSize: [32, 32],
+      iconAnchor: [16, 16]
+    });
+
+    async function drawLiveRouteLine() {
+      if (!currentTripState?.lat || !currentTripState?.lng) return;
+      const nextStop = currentStops.find(s => s.status !== 'completed' && s.lat && s.lng);
+      if (!nextStop) {
+        if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+        return;
+      }
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${currentTripState.lng},${currentTripState.lat};${nextStop.lng},${nextStop.lat}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.routes && data.routes[0]) {
+          const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+          if (routeLine) map.removeLayer(routeLine);
+          routeLine = L.polyline(coords, { color: '#2563eb', weight: 5, opacity: 0.8 }).addTo(map);
+        }
+      } catch (e) {
+        console.warn('OSRM route draw skipped:', e);
+      }
+    }
 
     function renderTripState(state) {
       if (!state) return;
+      currentTripState = state;
       document.getElementById('driverLabel').textContent = state.driver_name || 'Driver';
       document.getElementById('currentLoc').textContent = state.current_location_text || 'On Route';
-      document.getElementById('etaText').textContent = `${state.eta_minutes || 0} min`;
-      document.getElementById('distText').textContent = `${state.distance_miles || 0} mi`;
+      document.getElementById('etaText').textContent = `${state.eta_minutes ?? 0} min`;
+      document.getElementById('distText').textContent = `${state.distance_miles ?? 0} mi`;
       document.getElementById('lastUpdated').textContent = new Date(state.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
       const badge = document.getElementById('liveBadge');
@@ -153,18 +189,36 @@
       if (state.lat && state.lng) {
         const coords = [state.lat, state.lng];
         if (!driverMarker) {
-          driverMarker = L.marker(coords).addTo(map).bindPopup('🚐 Driver Current Location');
+          driverMarker = L.marker(coords, { icon: vanIcon }).addTo(map).bindPopup('🚐 Driver Live Location');
         } else {
           driverMarker.setLatLng(coords);
         }
         map.setView(coords, 14);
+        drawLiveRouteLine();
       }
     }
 
     function renderStops(stops) {
+      currentStops = stops;
       const container = document.getElementById('stopsList');
-      const nextStop = stops.find(s => s.status === 'next') || stops.find(s => s.status === 'waiting');
+      const nextStop = stops.find(s => s.status !== 'completed');
       document.getElementById('nextStopName').textContent = nextStop ? nextStop.house_name : 'None Remaining';
+
+      // Plot stop pins on map
+      stopMarkersLayer.clearLayers();
+      stops.forEach((s, idx) => {
+        if (s.lat && s.lng) {
+          const color = s.status === 'completed' ? '#10b981' : (nextStop && s.id === nextStop.id ? '#2563eb' : '#64748b');
+          const pinIcon = L.divIcon({
+            html: `<div style="background:${color};color:white;border:2px solid white;border-radius:9999px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;box-shadow:0 1px 4px rgba(0,0,0,0.3);">${idx + 1}</div>`,
+            className: '',
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+          });
+          L.marker([s.lat, s.lng], { icon: pinIcon }).addTo(stopMarkersLayer).bindPopup(`${idx + 1}. ${s.house_name}`);
+        }
+      });
+      drawLiveRouteLine();
 
       if (!stops.length) {
         container.innerHTML = '<p class="text-xs text-slate-400">No stops scheduled yet.</p>';
@@ -216,10 +270,9 @@
 
     async function loadInitialData() {
       const { data: state } = await db.from('trip_state').select('*').eq('id', 1).single();
-      renderTripState(state);
-
       const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
       renderStops(stops || []);
+      renderTripState(state);
 
       const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(10);
       renderNotifications(notifs || []);
