@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Driver Dashboard — Coming To You</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+  <!-- Login Screen -->
+  <div id="loginView" class="max-w-sm mx-auto pt-16 px-4">
+    <div class="bg-white rounded-2xl shadow-md p-6 border border-slate-200">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 bg-blue-600 text-white rounded-2xl mx-auto flex items-center justify-center text-2xl mb-2">🚐</div>
+        <h1 class="font-bold text-xl">Coming To You</h1>
+        <p class="text-xs text-slate-500">Driver Login (Authorized Drivers Only)</p>
+      </div>
+      <form id="loginForm" class="space-y-3">
+        <input type="email" id="email" placeholder="Driver Email" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" />
+        <input type="password" id="password" placeholder="Password" required class="w-full px-3.5 py-2.5 border rounded-xl text-sm" />
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm">Login</button>
+      </form>
+      <p id="loginError" class="text-xs text-red-600 mt-2 text-center hidden"></p>
+      <div class="text-center mt-4">
+        <a href="index.html" class="text-xs text-blue-600 underline">← Back to Public View</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Driver Dashboard -->
+  <div id="dashboardView" class="hidden max-w-lg mx-auto p-4 space-y-4 pb-16">
+    <header class="bg-blue-700 text-white p-4 rounded-2xl flex justify-between items-center shadow">
+      <div>
+        <h1 class="font-bold text-base">Driver Dashboard</h1>
+        <p id="driverEmailLabel" class="text-xs text-blue-200"></p>
+      </div>
+      <button id="logoutBtn" class="text-xs bg-blue-800 px-3 py-1.5 rounded-lg">Logout</button>
+    </header>
+
+    <!-- Trip Controls -->
+    <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="setTripStatus('active')" class="bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">▶ Start Trip</button>
+        <button onclick="setTripStatus('paused')" class="bg-amber-500 text-white font-bold py-2.5 rounded-xl text-xs">⏸ Pause</button>
+        <button onclick="markNextArrived()" class="bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs">✓ Arrived Stop</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <div>
+          <label class="text-[11px] text-slate-500">Current Street / Area</label>
+          <input id="locInput" type="text" placeholder="e.g. Main Street" class="w-full border rounded-lg px-2.5 py-1.5 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <div>
+            <label class="text-[11px] text-slate-500">ETA (min)</label>
+            <input id="etaInput" type="number" value="8" class="w-full border rounded-lg px-2 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-500">Dist (mi)</label>
+            <input id="distInput" type="number" step="0.1" value="2.4" class="w-full border rounded-lg px-2 py-1.5 text-xs" />
+          </div>
+        </div>
+      </div>
+      <button onclick="updateLocationInfo()" class="w-full bg-slate-800 text-white py-2 rounded-xl text-xs font-semibold">
+        Update Location, ETA & Share GPS
+      </button>
+    </section>
+
+    <!-- Send Instant Notification Message -->
+    <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2">
+      <h2 class="font-bold text-sm">🔔 Send Live Notification to Customers</h2>
+      <div class="flex gap-2">
+        <input id="notifInput" type="text" placeholder="e.g. Running 5 mins early!" class="flex-1 border rounded-xl px-3 py-2 text-xs" />
+        <button onclick="sendCustomNotification()" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold">Send</button>
+      </div>
+    </section>
+
+    <!-- Add House / Stop -->
+    <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2.5">
+      <h2 class="font-bold text-sm">➕ Add House / Stop</h2>
+      <input id="houseName" type="text" placeholder="House / Owner Name (e.g. Smith House)" class="w-full border rounded-xl px-3 py-2 text-xs" />
+      <input id="houseAddr" type="text" placeholder="Address (e.g. 123 Maple Rd)" class="w-full border rounded-xl px-3 py-2 text-xs" />
+      <input id="houseNote" type="text" placeholder="Optional Note (e.g. Leave at front door)" class="w-full border rounded-xl px-3 py-2 text-xs" />
+      <button onclick="addStop()" class="w-full bg-blue-600 text-white font-bold py-2 rounded-xl text-xs">Save Stop</button>
+    </section>
+
+    <!-- Manage Today's Stops -->
+    <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-sm">📋 Manage Stops</h2>
+        <button onclick="resetAllStops()" class="text-xs text-red-600 underline">Clear All</button>
+      </div>
+      <div id="driverStopsList" class="space-y-2"></div>
+    </section>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let gpsWatchId = null;
+
+    async function checkAuth() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('dashboardView').classList.remove('hidden');
+        document.getElementById('driverEmailLabel').textContent = session.user.email;
+        loadDriverStops();
+        startGpsTracking();
+      } else {
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('dashboardView').classList.add('hidden');
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        const errEl = document.getElementById('loginError');
+        errEl.textContent = error.message;
+        errEl.classList.remove('hidden');
+      } else {
+        checkAuth();
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (gpsWatchId) navigator.geolocation.clearWatch(gpsWatchId);
+      await db.auth.signOut();
+      checkAuth();
+    });
+
+    function startGpsTracking() {
+      if ('geolocation' in navigator) {
+        gpsWatchId = navigator.geolocation.watchPosition(async (pos) => {
+          await db.from('trip_state').update({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            updated_at: new Date().toISOString()
+          }).eq('id', 1);
+        }, null, { enableHighAccuracy: true });
+      }
+    }
+
+    async function postNotification(msg) {
+      await db.from('notifications').insert({ message: msg });
+      await db.from('trip_state').update({ latest_notification: msg, updated_at: new Date().toISOString() }).eq('id', 1);
+    }
+
+    async function setTripStatus(status) {
+      const msgMap = {
+        active: '🚐 Driver has started the route and is coming now!',
+        paused: '⏸️ Driver temporarily paused the route.',
+        completed: '✅ All stops completed for today!'
+      };
+      await db.from('trip_state').update({ status, updated_at: new Date().toISOString() }).eq('id', 1);
+      await postNotification(msgMap[status]);
+    }
+
+    async function updateLocationInfo() {
+      const current_location_text = document.getElementById('locInput').value || 'On Route';
+      const eta_minutes = parseInt(document.getElementById('etaInput').value || '0', 10);
+      const distance_miles = parseFloat(document.getElementById('distInput').value || '0');
+      await db.from('trip_state').update({
+        current_location_text,
+        eta_minutes,
+        distance_miles,
+        updated_at: new Date().toISOString()
+      }).eq('id', 1);
+      await postNotification(`📍 Driver is at ${current_location_text} (ETA: ${eta_minutes} min)`);
+    }
+
+    async function sendCustomNotification() {
+      const input = document.getElementById('notifInput');
+      if (!input.value.trim()) return;
+      await postNotification(input.value.trim());
+      input.value = '';
+    }
+
+    async function addStop() {
+      const house_name = document.getElementById('houseName').value.trim();
+      const address = document.getElementById('houseAddr').value.trim();
+      const note = document.getElementById('houseNote').value.trim();
+      if (!house_name || !address) return alert('Enter house name and address');
+
+      const { data: existing } = await db.from('stops').select('stop_order').order('stop_order', { ascending: false }).limit(1);
+      const nextOrder = existing && existing.length ? existing[0].stop_order + 1 : 1;
+
+      await db.from('stops').insert({ house_name, address, note, stop_order: nextOrder, status: 'waiting' });
+      document.getElementById('houseName').value = '';
+      document.getElementById('houseAddr').value = '';
+      document.getElementById('houseNote').value = '';
+      loadDriverStops();
+    }
+
+    async function markNextArrived() {
+      const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
+      const current = stops.find(s => s.status !== 'completed');
+      if (!current) return alert('No pending stops!');
+
+      await db.from('stops').update({ status: 'completed', completed_at: new Date().toISOString() }).eq('id', current.id);
+      const remaining = stops.filter(s => s.id !== current.id && s.status !== 'completed');
+
+      if (remaining.length > 0) {
+        await db.from('trip_state').update({
+          current_location_text: current.house_name,
+          updated_at: new Date().toISOString()
+        }).eq('id', 1);
+        await postNotification(`✅ Arrived at ${current.house_name}. Heading next to ${remaining[0].house_name}!`);
+      } else {
+        await setTripStatus('completed');
+      }
+      loadDriverStops();
+    }
+
+    async function moveStop(index, direction) {
+      const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= stops.length) return;
+
+      const a = stops[index];
+      const b = stops[targetIndex];
+      await db.from('stops').update({ stop_order: b.stop_order }).eq('id', a.id);
+      await db.from('stops').update({ stop_order: a.stop_order }).eq('id', b.id);
+      loadDriverStops();
+    }
+
+    async function deleteStop(id) {
+      await db.from('stops').delete().eq('id', id);
+      loadDriverStops();
+    }
+
+    async function resetAllStops() {
+      if (!confirm('Delete all stops for a fresh route?')) return;
+      await db.from('stops').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      await db.from('trip_state').update({ status: 'not_started', current_location_text: 'Depot' }).eq('id', 1);
+      loadDriverStops();
+    }
+
+    async function loadDriverStops() {
+      const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
+      const list = document.getElementById('driverStopsList');
+      list.innerHTML = (stops || []).map((s, i) => `
+        <div class="p-2.5 border rounded-xl flex items-center justify-between text-xs ${s.status === 'completed' ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50'}">
+          <div>
+            <span class="font-bold">${i + 1}. ${s.house_name}</span>
+            <span class="text-slate-500 block">${s.address}</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="moveStop(${i}, -1)" class="px-2 py-1 bg-white border rounded">↑</button>
+            <button onclick="moveStop(${i}, 1)" class="px-2 py-1 bg-white border rounded">↓</button>
+            <button onclick="deleteStop('${s.id}')" class="px-2 py-1 bg-red-100 text-red-700 rounded">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>
