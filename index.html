@@ -43,12 +43,12 @@
   <div id="publicApp" class="hidden w-full max-w-lg mx-auto min-h-[100dvh] bg-slate-50 flex flex-col">
 
     <header class="bg-gradient-to-r from-blue-700 to-blue-600 text-white px-4 py-3.5 shadow-md flex items-center justify-between sticky top-0 z-30">
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
         <button onclick="backToWelcome()" class="w-9 h-9 rounded-xl bg-white/15 active:bg-white/25 text-white flex items-center justify-center text-lg font-bold shrink-0">
           ←
         </button>
-        <div>
-          <h1 class="font-extrabold text-base tracking-tight leading-tight">NAN SINAH KAN RA CANG</h1>
+        <div class="min-w-0">
+          <h1 id="publicTripTitle" class="font-extrabold text-base tracking-tight leading-tight truncate">NAN SINAH KAN RA CANG</h1>
           <p class="text-[11px] text-blue-100">Live Public Route Tracker</p>
         </div>
       </div>
@@ -57,42 +57,99 @@
       </span>
     </header>
 
-    <main class="flex-1 px-3.5 py-4 space-y-4">
+    <main class="flex-1 px-3.5 py-4 space-y-3.5">
 
-      <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
-        <div class="flex items-start justify-between gap-2">
-          <div class="flex items-center gap-3">
-            <span class="text-3xl">🏠</span>
+      <!-- 1. COLOR-CHANGING CUSTOMER REMINDER CARD (Start Trip / During Trip / End Trip) -->
+      <section id="tripReminderCard" class="rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="tripReminderIcon" class="text-2xl">🚦</span>
             <div>
-              <p id="activeHeaderLabel" class="text-xs uppercase font-bold tracking-wider text-slate-400">Current House</p>
-              <h2 id="currentHouseTitle" class="text-2xl font-extrabold text-slate-900 leading-snug">Waiting...</h2>
+              <p class="text-[11px] font-extrabold uppercase tracking-wider opacity-75">Trip Reminder</p>
+              <h2 id="tripReminderTitle" class="text-base font-extrabold leading-tight">Start Trip — Preparing Route</h2>
+            </div>
+          </div>
+          <span id="tripStagePill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950 shrink-0">
+            START TRIP
+          </span>
+        </div>
+        <p id="tripReminderDesc" class="text-xs font-semibold mt-2 opacity-90 leading-snug">
+          Driver is preparing to leave. Watch below for live arrival updates.
+        </p>
+      </section>
+
+      <!-- 2. COMING TO YOUR HOUSE CARD (House Name in Green Color) -->
+      <section class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-300">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
+              🚐
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] uppercase font-extrabold tracking-wider text-emerald-700">Coming To Your House</p>
+              <h2 id="comingHouseName" class="text-2xl font-extrabold text-emerald-600 leading-snug truncate">Waiting...</h2>
+              <p id="comingHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">—</p>
             </div>
           </div>
           <span id="lastUpdated" class="text-xs font-medium text-slate-400 shrink-0 pt-1">--:--</span>
         </div>
 
-        <div id="comingBanner" class="mt-3.5 p-3.5 rounded-2xl bg-lime-50 border border-lime-200 text-lime-950 text-sm font-semibold flex items-center gap-2.5 leading-snug">
-          ● CURRENT — Before leaving
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-slate-100">
-          <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/60">
-            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-lg shrink-0">🕒</div>
+        <div class="grid grid-cols-2 gap-3 mt-3.5 pt-3 border-t border-slate-100">
+          <div class="flex items-center gap-3 bg-emerald-50/70 p-3 rounded-2xl border border-emerald-200/70">
+            <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-base shrink-0">🕒</div>
             <div>
-              <p class="text-xs text-slate-500 font-medium">ETA</p>
-              <p id="etaText" class="text-base font-extrabold text-slate-900">-- min</p>
+              <p class="text-[11px] text-slate-500 font-semibold">ETA</p>
+              <p id="etaText" class="text-base font-extrabold text-emerald-700">-- min</p>
             </div>
           </div>
-          <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/60">
-            <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-lg shrink-0">📍</div>
+          <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+            <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-base shrink-0">📍</div>
             <div>
-              <p class="text-xs text-slate-500 font-medium">Distance</p>
+              <p class="text-[11px] text-slate-500 font-semibold">Distance</p>
               <p id="distText" class="text-base font-extrabold text-slate-900">-- mi</p>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- 3. SEPARATE CURRENT HOUSE CARD & NEXT HOUSE CARD -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Current House Card -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-lime-300">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lime-700">● Current House</span>
+            <span id="currentHouseBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-lime-100 text-lime-800">CURRENT</span>
+          </div>
+          <h3 id="currentHouseTitle" class="text-lg font-extrabold text-slate-900 truncate">—</h3>
+          <p id="currentHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">Waiting for route</p>
+        </section>
+
+        <!-- Next House Card -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-blue-300">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">➔ Next House</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">NEXT</span>
+          </div>
+          <h3 id="nextHouseTitle" class="text-lg font-extrabold text-slate-900 truncate">—</h3>
+          <p id="nextHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">No next stop queued</p>
+        </section>
+      </div>
+
+      <!-- 4. CUSTOMER ANNOUNCEMENT CARD -->
+      <section class="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-3xl p-4 shadow-sm border border-indigo-200">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">📢</span>
+            <h3 class="font-extrabold text-xs uppercase tracking-wider text-indigo-900">Customer Announcement</h3>
+          </div>
+          <span class="text-[11px] font-bold text-indigo-600">● Live Notice</span>
+        </div>
+        <p id="customerAnnouncementText" class="text-sm font-semibold text-slate-800 leading-snug">
+          Welcome! Live route updates and driver notices will appear here.
+        </p>
+      </section>
+
+      <!-- 5. LIVE DRIVER MAP -->
       <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 flex justify-between items-center">
           <h3 class="font-extrabold text-sm text-slate-800">🗺️ Live Driver Map</h3>
@@ -101,6 +158,7 @@
         <div id="map" class="h-56 w-full z-10"></div>
       </section>
 
+      <!-- 6. ROUTE HOUSES STATUS LIST -->
       <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
         <h3 class="font-extrabold text-sm text-slate-800 mb-3">📋 Route Houses Status</h3>
         <div id="stopsList" class="space-y-2.5">
@@ -108,6 +166,7 @@
         </div>
       </section>
 
+      <!-- 7. NOTIFICATION LOG -->
       <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-2.5">
           <h3 class="font-extrabold text-sm text-slate-800">🔔 Notification Messages</h3>
@@ -137,17 +196,20 @@
     let dataInitialized = false;
 
     const vanIcon = L.divIcon({
-      html: '<div style="background:#1d4ed8;color:white;border:2px solid white;border-radius:9999px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,0.35);">🚐</div>',
+      html: '<div style="background:#16a34a;color:white;border:2px solid white;border-radius:9999px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,0.35);">🚐</div>',
       className: '', iconSize: [36, 36], iconAnchor: [18, 18]
     });
 
+    // Parses "phase:idx|tripTitle" from trip_state.status
     function parseStateStatus(rawStatus) {
-      if (!rawStatus) return { phase: 'before_leaving', idx: 0 };
-      if (rawStatus.includes(':')) {
-        const [p, i] = rawStatus.split(':');
-        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0) };
+      if (!rawStatus) return { phase: 'before_leaving', idx: 0, tripTitle: 'NAN SINAH KAN RA CANG' };
+      const [mainPart, titlePart] = rawStatus.split('|');
+      const tripTitle = titlePart && titlePart.trim() ? titlePart.trim() : 'NAN SINAH KAN RA CANG';
+      if (mainPart.includes(':')) {
+        const [p, i] = mainPart.split(':');
+        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0), tripTitle };
       }
-      return { phase: 'before_leaving', idx: 0 };
+      return { phase: mainPart || 'before_leaving', idx: 0, tripTitle };
     }
 
     function initMapIfNeeded() {
@@ -179,12 +241,15 @@
     }
 
     function getRowBadge(index, phase, activeIdx, eta) {
+      if (phase === 'end_trip') {
+        return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
+      }
       if (index < activeIdx) {
         return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
       }
       if (index === activeIdx) {
         if (phase === 'before_leaving') return { label: 'CURRENT', badgeCls: 'bg-lime-500 text-white', dotCls: 'bg-lime-500', pinColor: '#84cc16' };
-        if (phase === 'coming')         return { label: activeIdx > 1 ? `CURRENT / COMING (${eta}m)` : `COMING (${eta}m)`, badgeCls: 'bg-blue-600 text-white', dotCls: 'bg-blue-600', pinColor: '#2563eb' };
+        if (phase === 'coming')         return { label: activeIdx > 1 ? `CURRENT / COMING (${eta}m)` : `COMING (${eta}m)`, badgeCls: 'bg-emerald-600 text-white', dotCls: 'bg-emerald-600', pinColor: '#16a34a' };
         if (phase === 'arrived')        return { label: 'ARRIVED', badgeCls: 'bg-amber-500 text-white', dotCls: 'bg-amber-500', pinColor: '#f59e0b' };
         if (phase === 'done')           return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
       }
@@ -209,49 +274,100 @@
         if (data.routes && data.routes[0]) {
           const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
           if (routeLine) map.removeLayer(routeLine);
-          routeLine = L.polyline(coords, { color: '#2563eb', weight: 5, opacity: 0.85 }).addTo(map);
+          routeLine = L.polyline(coords, { color: '#16a34a', weight: 5, opacity: 0.85 }).addTo(map);
         }
       } catch (e) {}
     }
 
     function renderAll() {
-      const { phase, idx } = parseStateStatus(currentTripState?.status);
+      const { phase, idx, tripTitle } = parseStateStatus(currentTripState?.status);
       const eta = currentTripState?.eta_minutes ?? 0;
       const dist = currentTripState?.distance_miles ?? 0;
-      const activeHouse = currentStops[idx] || null;
 
-      document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'No stops';
+      const activeHouse = currentStops[idx] || null;
+      const nextHouse = currentStops[idx + 1] || null;
+
+      // Trip Title in Header
+      document.getElementById('publicTripTitle').textContent = tripTitle;
+
+      // Coming To Your House Card (Green House Name)
+      document.getElementById('comingHouseName').textContent = activeHouse ? activeHouse.house_name : 'Route Completed';
+      document.getElementById('comingHouseAddr').textContent = activeHouse ? activeHouse.address : 'All scheduled houses visited';
       document.getElementById('etaText').textContent = `${eta} min`;
       document.getElementById('distText').textContent = `${dist} mi`;
       if (currentTripState?.updated_at) {
         document.getElementById('lastUpdated').textContent = new Date(currentTripState.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
 
-      const badge = document.getElementById('liveBadge');
-      const banner = document.getElementById('comingBanner');
-
+      // Separate Current House Card
+      document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'None';
+      document.getElementById('currentHouseAddr').textContent = activeHouse ? activeHouse.address : 'No active house';
+      const curBadge = document.getElementById('currentHouseBadge');
       if (phase === 'coming') {
-        badge.textContent = idx > 1 ? `CURRENT / COMING (${eta}m)` : `COMING (${eta}m)`;
-        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-blue-900 text-white shrink-0';
-        banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
-        banner.innerHTML = `🚗 <span>${currentTripState?.latest_notification || `COMING • ETA: ${eta} min (${dist} mi)`}</span>`;
+        curBadge.textContent = 'COMING';
+        curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
       } else if (phase === 'arrived') {
-        badge.textContent = 'ARRIVED';
-        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white shrink-0';
-        banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
-        banner.innerHTML = `🏠 <span>${currentTripState?.latest_notification || 'ARRIVED at house'}</span>`;
-      } else if (phase === 'done') {
-        badge.textContent = 'COMPLETED NOW';
-        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-purple-600 text-white shrink-0';
-        banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-purple-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
-        banner.innerHTML = `✓ <span>${currentTripState?.latest_notification || 'COMPLETED NOW'}</span>`;
+        curBadge.textContent = 'ARRIVED';
+        curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      } else if (phase === 'done' || phase === 'end_trip') {
+        curBadge.textContent = 'COMPLETED NOW';
+        curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800';
       } else {
-        badge.textContent = 'CURRENT';
-        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-lime-400 text-slate-950 shrink-0';
-        banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-lime-50 border border-lime-200 text-lime-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
-        banner.innerHTML = `● <span>${currentTripState?.latest_notification || 'Before leaving — CURRENT house'}</span>`;
+        curBadge.textContent = 'CURRENT';
+        curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-lime-100 text-lime-800';
       }
 
+      // Separate Next House Card
+      document.getElementById('nextHouseTitle').textContent = nextHouse ? nextHouse.house_name : 'None';
+      document.getElementById('nextHouseAddr').textContent = nextHouse ? nextHouse.address : 'No additional stops after this';
+
+      // Color-Changing Customer Reminder Card (Start Trip / During Trip / End Trip)
+      const reminderCard = document.getElementById('tripReminderCard');
+      const reminderIcon = document.getElementById('tripReminderIcon');
+      const reminderTitle = document.getElementById('tripReminderTitle');
+      const reminderDesc = document.getElementById('tripReminderDesc');
+      const stagePill = document.getElementById('tripStagePill');
+      const badge = document.getElementById('liveBadge');
+
+      if (phase === 'end_trip') {
+        reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-purple-50 border-purple-300 text-purple-950 transition-colors';
+        reminderIcon.textContent = '🏁';
+        reminderTitle.textContent = 'End Trip — Route Finished';
+        reminderDesc.textContent = 'All scheduled stops for today have been completed. Thank you!';
+        stagePill.textContent = 'END TRIP';
+        stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-purple-200 text-purple-950 shrink-0';
+        badge.textContent = 'END TRIP';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-purple-600 text-white shrink-0';
+      } else if (phase === 'coming' || phase === 'arrived' || phase === 'done') {
+        reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-emerald-50 border-emerald-400 text-emerald-950 transition-colors';
+        reminderIcon.textContent = '🚐';
+        reminderTitle.textContent = 'During Trip — Driver On Route';
+        reminderDesc.textContent = activeHouse
+          ? `Currently serving ${activeHouse.house_name}${nextHouse ? ` • Next: ${nextHouse.house_name}` : ''}`
+          : 'Driver is actively on the route.';
+        stagePill.textContent = 'DURING TRIP';
+        stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-950 shrink-0';
+        badge.textContent = phase === 'coming' ? `COMING (${eta}m)` : (phase === 'arrived' ? 'ARRIVED' : 'COMPLETED NOW');
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-white shrink-0';
+      } else {
+        reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors';
+        reminderIcon.textContent = '🚦';
+        reminderTitle.textContent = 'Start Trip — Preparing to Leave';
+        reminderDesc.textContent = activeHouse
+          ? `Starting at ${activeHouse.house_name}${nextHouse ? ` • First stop after leaving: ${nextHouse.house_name}` : ''}`
+          : 'Driver is preparing to start the trip.';
+        stagePill.textContent = 'START TRIP';
+        stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950 shrink-0';
+        badge.textContent = 'START TRIP';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 shrink-0';
+      }
+
+      // Customer Announcement Card
+      if (currentTripState?.latest_notification) {
+        document.getElementById('customerAnnouncementText').textContent = currentTripState.latest_notification;
+      }
+
+      // Map Update
       if (map && currentTripState?.lat && currentTripState?.lng) {
         const coords = [currentTripState.lat, currentTripState.lng];
         if (!driverMarker) driverMarker = L.marker(coords, { icon: vanIcon }).addTo(map);
@@ -274,6 +390,7 @@
       }
       drawLiveRouteLine();
 
+      // Route Houses List
       const container = document.getElementById('stopsList');
       if (!currentStops.length) {
         container.innerHTML = '<p class="text-sm text-slate-400">No houses added yet.</p>';
@@ -282,12 +399,13 @@
 
       container.innerHTML = currentStops.map((stop, i) => {
         const b = getRowBadge(i, phase, idx, eta);
+        const nameColor = i === idx ? 'text-emerald-700' : 'text-slate-900';
         return `
-          <div class="p-3.5 rounded-2xl bg-white border ${i === idx ? 'border-blue-400' : 'border-slate-200'} flex items-center justify-between gap-2.5">
+          <div class="p-3.5 rounded-2xl bg-white border ${i === idx ? 'border-emerald-400 bg-emerald-50/20' : 'border-slate-200'} flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-3.5 h-3.5 rounded-full ${b.dotCls} shrink-0"></span>
               <div class="min-w-0">
-                <p class="font-extrabold text-sm text-slate-900 truncate">${i + 1}. ${stop.house_name}</p>
+                <p class="font-extrabold text-sm ${nameColor} truncate">${i + 1}. ${stop.house_name}</p>
                 <p class="text-xs text-slate-500 truncate">${stop.address}</p>
               </div>
             </div>
