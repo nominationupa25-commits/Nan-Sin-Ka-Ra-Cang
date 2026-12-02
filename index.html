@@ -72,7 +72,7 @@
             <span class="text-3xl">🏠</span>
             <div>
               <p class="text-xs uppercase font-bold tracking-wider text-slate-400">Next Destination</p>
-              <h2 id="nextStopTitle" class="text-2xl font-extrabold text-slate-900 leading-snug">Waiting...</h2>
+              <h2 id="nextStopTitle" class="text-2xl font-extrabold text-slate-900 leading-snug">Kal rih lo mi...</h2>
             </div>
           </div>
           <span id="lastUpdated" class="text-xs font-medium text-slate-400 shrink-0 pt-1">--:--</span>
@@ -302,10 +302,10 @@
 
       document.getElementById('nextStopTitle').textContent = nextStop ? nextStop.house_name : 'Route Completed';
       document.getElementById('step3Text').textContent = nextStop
-        ? `Heading to ${nextStop.house_name} (${nextStop.address})`
+        ? `${nextStop.house_name} Nan Inn Lei Ah Ka Ra Cang (${nextStop.address})`
         : 'All scheduled houses have been visited.';
       document.getElementById('step2Text').textContent = afterNext
-        ? `After ${nextStop.house_name}, driver goes to ${afterNext.house_name}.`
+        ? ` ${nextStop.house_name} Te Inn Kan Dih In, ${afterNext.house_name} Nan Inn Ah Ka Ra Lai.`
         : 'No additional stops queued after current stop.';
 
       if (stopMarkersLayer) {
@@ -330,16 +330,16 @@
       }
 
       container.innerHTML = stops.map((stop, idx) => {
-        let badge = '<span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full shrink-0">Waiting</span>';
+        let badge = '<span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full shrink-0">Kan Kal Rih Lo</span>';
         let rowBg = 'bg-white border-slate-200';
         let numBg = 'bg-slate-400';
 
         if (stop.status === 'completed') {
-          badge = '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full shrink-0">✓ Done</span>';
+          badge = '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full shrink-0"> Kan Kal Cnag</span>';
           rowBg = 'bg-emerald-50/40 border-emerald-200';
           numBg = 'bg-emerald-500';
         } else if (nextStop && stop.id === nextStop.id) {
-          badge = '<span class="text-xs font-bold text-white bg-blue-600 px-3 py-1 rounded-full shrink-0">• Next</span>';
+          badge = '<span class="text-xs font-bold text-white bg-blue-600 px-3 py-1 rounded-full shrink-0">• Next, Kal Nak Ding</span>';
           rowBg = 'bg-blue-50 border-blue-400 ring-1 ring-blue-200';
           numBg = 'bg-blue-600';
         }
