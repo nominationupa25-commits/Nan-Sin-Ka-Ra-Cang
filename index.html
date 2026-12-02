@@ -90,7 +90,7 @@
           <!-- STEP 1 -->
           <div class="relative">
             <div class="absolute -left-9 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm font-bold shadow">✓</div>
-            <p class="text-sm font-extrabold text-slate-900">Atu Kan Umnak Inn</p>
+            <p class="text-sm font-extrabold text-slate-900">Atu Lio Kan Umnak Inn</p>
             <p id="step1Text" class="text-sm text-slate-600 mt-0.5 leading-snug">Driver is at Starting Point</p>
           </div>
 
@@ -266,19 +266,19 @@
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white shrink-0';
         banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
         banner.innerHTML = `⏸️ <span>${state.latest_notification}</span>`;
-        vanStatus.textContent = 'Trip paused';
+        vanStatus.textContent = 'Lampi Ah Kan I Din Ta';
         vanStatus.className = 'text-sm font-extrabold text-amber-600';
       } else if (state.status === 'completed') {
         badge.textContent = 'DONE';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shrink-0';
         banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm font-semibold flex items-center gap-2.5 leading-snug';
-        banner.innerHTML = `✅ <span>All stops completed for today!</span>`;
+        banner.innerHTML = `✅ <span> Kan Dih Cang Mi Inn Paawl </span>`;
         vanStatus.textContent = 'All stops arrived';
       } else {
         badge.textContent = 'STANDBY';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-700 text-white shrink-0';
         banner.className = 'mt-3.5 p-3.5 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 text-sm font-semibold flex items-center gap-2.5 leading-snug';
-        banner.innerHTML = `🛑 <span>Not coming yet — waiting for driver to start.</span>`;
+        banner.innerHTML = `🛑 <span>Zaan Vahnak Kan Thawk Rih Lo</span>`;
         vanStatus.textContent = 'Zaan Vahnak Kan Thawk Rih Lo';
         vanStatus.className = 'text-sm font-extrabold text-slate-500';
       }
@@ -303,10 +303,10 @@
       document.getElementById('nextStopTitle').textContent = nextStop ? nextStop.house_name : 'Route Completed';
       document.getElementById('step3Text').textContent = nextStop
         ? `${nextStop.house_name} Nan Inn Lei Ah Ka Ra Cang (${nextStop.address})`
-        : 'All scheduled houses have been visited.';
+        : 'Kan Kal Nak Ding Inn Kan Dih Cang ';
       document.getElementById('step2Text').textContent = afterNext
         ? ` ${nextStop.house_name} Te Inn Kan Dih In, ${afterNext.house_name} Nan Inn Ah Ka Ra Lai.`
-        : 'No additional stops queued after current stop.';
+        : 'Kal Nak Ding Inn Kan Dih Cang ';
 
       if (stopMarkersLayer) {
         stopMarkersLayer.clearLayers();
