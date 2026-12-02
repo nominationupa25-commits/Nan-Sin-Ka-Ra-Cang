@@ -64,22 +64,22 @@
             <div class="w-14 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-2xl shrink-0">🚐</div>
             <div class="min-w-0">
               <h2 id="driverGreeting" class="font-extrabold text-base text-slate-900 truncate">Hello, Driver</h2>
-              <p id="tripPhasePill" class="text-xs font-extrabold text-lime-700 mt-0.5">● Before leaving (CURRENT)</p>
+              <p id="tripPhasePill" class="text-xs font-extrabold text-lime-700 mt-0.5">● Before leaving</p>
             </div>
           </div>
-          <button onclick="setBeforeLeaving()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-700 shrink-0">
+          <button onclick="pressBeforeLeaving()" class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-700 shrink-0">
             Before leaving
           </button>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/80">
-            <p class="text-[11px] text-slate-400 font-bold uppercase">Active House</p>
+            <p id="activeCardLabel" class="text-[11px] text-slate-400 font-bold uppercase">Current House</p>
             <p id="homeActiveHouse" class="font-extrabold text-sm text-slate-900 truncate mt-0.5">—</p>
           </div>
           <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/80">
-            <p class="text-[11px] text-blue-500 font-bold uppercase">Following House</p>
-            <p id="homeFollowingHouse" class="font-extrabold text-sm text-blue-900 truncate mt-0.5">—</p>
+            <p class="text-[11px] text-blue-500 font-bold uppercase">Next House</p>
+            <p id="homeNextHouse" class="font-extrabold text-sm text-blue-900 truncate mt-0.5">—</p>
           </div>
         </div>
 
@@ -100,23 +100,26 @@
           </div>
         </div>
 
-        <div class="space-y-2.5 pt-1">
-          <button onclick="pressComing()" class="w-full bg-blue-600 active:bg-blue-700 text-white font-extrabold py-3.5 rounded-2xl text-base shadow-md flex items-center justify-center gap-2">
+        <!-- Exact 3 Action Buttons Matching Your Flow -->
+        <div class="space-y-3 pt-1">
+          <button onclick="pressComing()" class="w-full bg-blue-600 active:bg-blue-700 text-white font-extrabold py-4 rounded-2xl text-base shadow-md flex items-center justify-center gap-2">
             🚗 COMING
           </button>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="pressArrived()" class="bg-amber-500 active:bg-amber-600 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow flex items-center justify-center gap-1.5">
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="pressArrived()" class="bg-amber-500 active:bg-amber-600 text-white font-extrabold py-4 rounded-2xl text-base shadow flex items-center justify-center gap-2">
               🏠 ARRIVED
             </button>
-            <button onclick="pressDone()" class="bg-purple-600 active:bg-purple-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow flex items-center justify-center gap-1.5">
+            <button onclick="pressDone()" class="bg-purple-600 active:bg-purple-700 text-white font-extrabold py-4 rounded-2xl text-base shadow flex items-center justify-center gap-2">
               ✓ DONE
             </button>
           </div>
+        </div>
 
-          <button onclick="pressComingNextCycle()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl text-base shadow-md flex items-center justify-center gap-2">
-            🚗 COMING (Next House)
-          </button>
+        <!-- Quick Live Preview of House Statuses -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+          <p class="text-xs font-extrabold text-slate-500 uppercase mb-2.5">Live Status Preview</p>
+          <div id="homePreviewList" class="space-y-2"></div>
         </div>
       </div>
 
@@ -156,7 +159,7 @@
         <div id="driverMap" class="flex-1 w-full min-h-[55dvh] z-10"></div>
         <div class="bg-white p-4 border-t border-slate-200 flex items-center justify-between gap-3 z-20">
           <div class="min-w-0">
-            <p class="text-xs text-slate-400 font-semibold truncate">Active: <span id="mapNextName" class="text-slate-900 font-extrabold">—</span></p>
+            <p class="text-xs text-slate-400 font-semibold truncate">Target: <span id="mapNextName" class="text-slate-900 font-extrabold">—</span></p>
             <p class="text-sm font-extrabold text-blue-700 mt-0.5"><span id="mapEta">-- min</span> • <span id="mapDist">-- mi</span></p>
           </div>
           <button onclick="pressArrived()" class="bg-amber-500 active:bg-amber-600 text-white text-sm font-extrabold px-4 py-3 rounded-2xl shrink-0 shadow">
@@ -214,46 +217,99 @@
     let lastGpsPos = null;
     let lastOsrmCallTime = 0;
     let cachedStops = [];
-    let currentPhase = 'before_leaving';
+    let currentPhase = 'before_leaving'; // 'before_leaving' | 'coming' | 'arrived' | 'done'
+    let activeIdx = 0;
+    let liveEta = 0;
     let driverMap = null;
     let driverMapMarker = null;
 
-    /*
-      Index mapping:
-      - before_leaving: idx 0 = CURRENT, idx 1 = NEXT, idx >= 2 = PENDING
-      - coming:         idx 1 = COMING (+ ETA), idx 2 = NEXT, idx >= 3 = PENDING
-      - arrived:        idx 1 = ARRIVED (same house), idx 2 = NEXT, idx >= 3 = PENDING
-      - done:           idx 1 = COMPLETED NOW (same house), idx 2 = NEXT, idx >= 3 = PENDING
-      - coming_next:    idx 2 = CURRENT / COMING (+ ETA), idx 3 = NEXT, idx >= 4 = PENDING
-    */
-    function getTargetIndices(phase) {
-      if (phase === 'coming') return { activeIdx: 1, nextIdx: 2 };
-      if (phase === 'arrived') return { activeIdx: 1, nextIdx: 2 };
-      if (phase === 'done') return { activeIdx: 1, nextIdx: 2 };
-      if (phase === 'coming_next') return { activeIdx: 2, nextIdx: 3 };
-      return { activeIdx: 0, nextIdx: 1 };
+    // Encode phase + activeIdx cleanly in trip_state.status as "phase:index" (e.g. "coming:1")
+    function parseStateStatus(rawStatus) {
+      if (!rawStatus) return { phase: 'before_leaving', idx: 0 };
+      if (rawStatus.includes(':')) {
+        const [p, i] = rawStatus.split(':');
+        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0) };
+      }
+      return { phase: 'before_leaving', idx: 0 };
     }
 
-    function updateDriverLabels() {
-      const { activeIdx, nextIdx } = getTargetIndices(currentPhase);
+    function encodeStateStatus(phase, idx) {
+      return `${phase}:${idx}`;
+    }
+
+    function getBadgeForHouse(index) {
+      // Previously completed houses (before activeIdx) stay visible as COMPLETED NOW
+      if (index < activeIdx) {
+        return { label: 'COMPLETED NOW', cls: 'bg-purple-600 text-white' };
+      }
+      if (index === activeIdx) {
+        if (currentPhase === 'before_leaving') return { label: 'CURRENT', cls: 'bg-lime-500 text-white' };
+        if (currentPhase === 'coming')         return { label: activeIdx > 1 ? `CURRENT / COMING (${liveEta}m)` : `COMING (${liveEta}m)`, cls: 'bg-blue-600 text-white' };
+        if (currentPhase === 'arrived')        return { label: 'ARRIVED', cls: 'bg-amber-500 text-white' };
+        if (currentPhase === 'done')           return { label: 'COMPLETED NOW', cls: 'bg-purple-600 text-white' };
+      }
+      if (index === activeIdx + 1) {
+        return { label: 'NEXT', cls: 'bg-blue-600 text-white' };
+      }
+      return { label: 'PENDING', cls: 'bg-slate-100 text-slate-600' };
+    }
+
+    function renderDriverUI() {
       const activeHouse = cachedStops[activeIdx] || null;
-      const nextHouse = cachedStops[nextIdx] || null;
+      const nextHouse = cachedStops[activeIdx + 1] || null;
 
       document.getElementById('homeActiveHouse').textContent = activeHouse ? activeHouse.house_name : 'None';
-      document.getElementById('homeFollowingHouse').textContent = nextHouse ? nextHouse.house_name : 'None';
+      document.getElementById('homeNextHouse').textContent = nextHouse ? nextHouse.house_name : 'None';
       document.getElementById('mapNextName').textContent = activeHouse ? activeHouse.house_name : 'None';
 
-      const pillInfo = {
-        before_leaving: { text: '● Before leaving (CURRENT)', cls: 'text-xs font-extrabold text-lime-700 mt-0.5' },
-        coming:         { text: '● COMING (+ ETA)', cls: 'text-xs font-extrabold text-blue-600 mt-0.5' },
+      const pillMap = {
+        before_leaving: { text: '● Before leaving → CURRENT', cls: 'text-xs font-extrabold text-lime-700 mt-0.5' },
+        coming:         { text: `● COMING (ETA ${liveEta} min)`, cls: 'text-xs font-extrabold text-blue-600 mt-0.5' },
         arrived:        { text: '● ARRIVED', cls: 'text-xs font-extrabold text-amber-600 mt-0.5' },
-        done:           { text: '● COMPLETED NOW', cls: 'text-xs font-extrabold text-purple-600 mt-0.5' },
-        coming_next:    { text: '● CURRENT / COMING (+ ETA)', cls: 'text-xs font-extrabold text-blue-600 mt-0.5' }
-      }[currentPhase] || { text: '● Before leaving', cls: 'text-xs font-extrabold text-lime-700 mt-0.5' };
+        done:           { text: '● COMPLETED NOW', cls: 'text-xs font-extrabold text-purple-600 mt-0.5' }
+      };
+      const p = pillMap[currentPhase] || pillMap.before_leaving;
+      const pillEl = document.getElementById('tripPhasePill');
+      pillEl.textContent = p.text;
+      pillEl.className = p.cls;
 
-      const el = document.getElementById('tripPhasePill');
-      el.textContent = pillInfo.text;
-      el.className = pillInfo.cls;
+      // Render Home Live Preview
+      const previewEl = document.getElementById('homePreviewList');
+      if (!cachedStops.length) {
+        previewEl.innerHTML = '<p class="text-xs text-slate-400">Add houses in the Stops tab to begin.</p>';
+      } else {
+        previewEl.innerHTML = cachedStops.map((s, i) => {
+          const b = getBadgeForHouse(i);
+          return `
+            <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="text-xs font-extrabold text-slate-800 truncate">${i + 1}. ${s.house_name}</span>
+              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${b.cls} shrink-0">${b.label}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Stops Tab List
+      const list = document.getElementById('driverStopsList');
+      list.innerHTML = cachedStops.map((s, i) => {
+        const b = getBadgeForHouse(i);
+        return `
+          <div class="p-3.5 bg-white border ${i === activeIdx ? 'border-blue-400' : 'border-slate-200'} rounded-2xl flex items-center justify-between gap-2 shadow-sm">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-sm text-slate-900">${i + 1}. ${s.house_name} ${s.lat ? '📍' : '⚠️'}</span>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${b.cls}">${b.label}</span>
+              </div>
+              <p class="text-xs text-slate-500 truncate mt-0.5">${s.address}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="moveStop(${i}, -1)" class="w-8 h-8 bg-slate-100 active:bg-slate-200 rounded-xl text-xs font-bold">↑</button>
+              <button onclick="moveStop(${i}, 1)" class="w-8 h-8 bg-slate-100 active:bg-slate-200 rounded-xl text-xs font-bold">↓</button>
+              <button onclick="deleteStop('${s.id}')" class="w-8 h-8 bg-rose-100 active:bg-rose-200 text-rose-700 rounded-xl text-xs font-bold">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function switchTab(tab) {
@@ -284,7 +340,12 @@
         document.getElementById('dashboardView').classList.remove('hidden');
         document.getElementById('driverGreeting').textContent = `Hello, ${session.user.email.split('@')[0]}`;
         const { data: st } = await db.from('trip_state').select('*').eq('id', 1).single();
-        if (st && st.status) currentPhase = st.status;
+        if (st) {
+          const parsed = parseStateStatus(st.status);
+          currentPhase = parsed.phase;
+          activeIdx = parsed.idx;
+          liveEta = st.eta_minutes || 0;
+        }
         await loadDriverStops();
         startGpsTracking();
       } else {
@@ -321,7 +382,6 @@
       }
       lastOsrmCallTime = now;
 
-      const { activeIdx } = getTargetIndices(currentPhase);
       const targetHouse = cachedStops[activeIdx] || null;
       let eta_minutes = 0;
       let distance_miles = 0.0;
@@ -338,10 +398,12 @@
         } catch (err) {}
       }
 
+      liveEta = eta_minutes;
       document.getElementById('homeEta').textContent = `${eta_minutes} min`;
       document.getElementById('homeDist').textContent = `${distance_miles} mi`;
       document.getElementById('mapEta').textContent = `${eta_minutes} min`;
       document.getElementById('mapDist').textContent = `${distance_miles} mi`;
+      renderDriverUI();
 
       if (driverMap) {
         if (!driverMapMarker) driverMapMarker = L.marker([lat, lng]).addTo(driverMap);
@@ -377,71 +439,71 @@
       );
     }
 
-    async function postNotification(msg) {
-      await db.from('notifications').insert({ message: msg });
+    async function syncStateToDb(msg) {
+      renderDriverUI();
+      const targetHouse = cachedStops[activeIdx];
       await db.from('trip_state').update({
+        status: encodeStateStatus(currentPhase, activeIdx),
+        current_location_text: targetHouse ? targetHouse.house_name : 'Route',
         latest_notification: msg,
         updated_at: new Date().toISOString()
       }).eq('id', 1);
-    }
-
-    async function applyPhase(phase, customMsg) {
-      currentPhase = phase;
-      updateDriverLabels();
-      loadDriverStops();
-
-      const { activeIdx, nextIdx } = getTargetIndices(phase);
-      const activeHouse = cachedStops[activeIdx];
-      const nextHouse = cachedStops[nextIdx];
-
-      await db.from('trip_state').update({
-        status: phase,
-        current_location_text: activeHouse ? activeHouse.house_name : 'Route',
-        updated_at: new Date().toISOString()
-      }).eq('id', 1);
-
-      const fallbackMsg = activeHouse
-        ? `${activeHouse.house_name} → ${phase.toUpperCase()}${nextHouse ? ` • Next: ${nextHouse.house_name}` : ''}`
-        : `Status updated: ${phase}`;
-
-      await postNotification(customMsg || fallbackMsg);
+      await db.from('notifications').insert({ message: msg });
       if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
     }
 
-    function setBeforeLeaving() {
+    // 1. Before leaving: House 0 = CURRENT, House 1 = NEXT
+    async function pressBeforeLeaving() {
+      if (!cachedStops.length) return alert('Add houses first!');
+      activeIdx = 0;
+      currentPhase = 'before_leaving';
       const cur = cachedStops[0]?.house_name || 'Current house';
       const nxt = cachedStops[1]?.house_name || 'Next house';
-      applyPhase('before_leaving', `Before leaving: ${cur} is CURRENT, ${nxt} is NEXT.`);
+      await syncStateToDb(`Before leaving: ${cur} → CURRENT • ${nxt} → NEXT`);
     }
 
-    function pressComing() {
-      const target = cachedStops[1]?.house_name || 'Next house';
-      const after = cachedStops[2]?.house_name || 'Following house';
-      applyPhase('coming', `🚗 COMING to ${target} (ETA active) • ${after} remains NEXT.`);
+    // 2. 🚗 COMING:
+    // - If currently 'before_leaving' (at House 0) or 'done' (finished previous house), advances to NEXT house and starts COMING + ETA!
+    async function pressComing() {
+      if (!cachedStops.length) return alert('Add houses first!');
+      if (currentPhase === 'before_leaving' || currentPhase === 'done') {
+        if (activeIdx + 1 < cachedStops.length) {
+          activeIdx += 1;
+        }
+      }
+      currentPhase = 'coming';
+      const target = cachedStops[activeIdx]?.house_name || 'Next house';
+      const after = cachedStops[activeIdx + 1]?.house_name;
+      await syncStateToDb(`🚗 COMING to ${target}${after ? ` • ${after} remains NEXT` : ''}`);
     }
 
-    function pressArrived() {
-      const target = cachedStops[1]?.house_name || 'Current house';
-      const after = cachedStops[2]?.house_name || 'Following house';
-      applyPhase('arrived', `🏠 ARRIVED at ${target} • ${after} remains NEXT.`);
+    // 3. 🏠 ARRIVED: Same house remains displayed → ARRIVED, next house stays NEXT
+    async function pressArrived() {
+      if (!cachedStops.length) return alert('Add houses first!');
+      currentPhase = 'arrived';
+      const target = cachedStops[activeIdx]?.house_name || 'House';
+      const after = cachedStops[activeIdx + 1]?.house_name;
+      await syncStateToDb(`🏠 ARRIVED at ${target}${after ? ` • ${after} remains NEXT` : ''}`);
     }
 
-    function pressDone() {
-      const target = cachedStops[1]?.house_name || 'Current house';
-      const after = cachedStops[2]?.house_name || 'Following house';
-      applyPhase('done', `✓ COMPLETED NOW: ${target} • ${after} remains NEXT.`);
-    }
-
-    function pressComingNextCycle() {
-      const newCur = cachedStops[2]?.house_name || 'Next house';
-      const following = cachedStops[3]?.house_name || 'Following house';
-      applyPhase('coming_next', `🚗 COMING: ${newCur} is now CURRENT/COMING (ETA started) • ${following} stays NEXT.`);
+    // 4. ✓ DONE: Same house → COMPLETED NOW (kept visible), next house stays NEXT
+    async function pressDone() {
+      if (!cachedStops.length) return alert('Add houses first!');
+      currentPhase = 'done';
+      const target = cachedStops[activeIdx];
+      if (target && target.status !== 'completed') {
+        await db.from('stops').update({ status: 'completed', completed_at: new Date().toISOString() }).eq('id', target.id);
+      }
+      const after = cachedStops[activeIdx + 1]?.house_name;
+      await syncStateToDb(`✓ COMPLETED NOW: ${target?.house_name || 'House'}${after ? ` • ${after} remains NEXT` : ''}`);
     }
 
     async function sendCustomNotification() {
       const input = document.getElementById('notifInput');
       if (!input.value.trim()) return;
-      await postNotification(input.value.trim());
+      const msg = input.value.trim();
+      await db.from('notifications').insert({ message: msg });
+      await db.from('trip_state').update({ latest_notification: msg, updated_at: new Date().toISOString() }).eq('id', 1);
       input.value = '';
       alert('Notification sent!');
     }
@@ -503,6 +565,7 @@
 
     async function deleteStop(id) {
       await db.from('stops').delete().eq('id', id);
+      if (activeIdx >= cachedStops.length - 1) activeIdx = Math.max(0, cachedStops.length - 2);
       await loadDriverStops();
       if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
     }
@@ -511,53 +574,23 @@
       if (!confirm('Delete all stops for a fresh route?')) return;
       await db.from('stops').delete().neq('id', '00000000-0000-0000-0000-000000000000');
       currentPhase = 'before_leaving';
+      activeIdx = 0;
+      liveEta = 0;
       await db.from('trip_state').update({
-        status: 'before_leaving',
+        status: 'before_leaving:0',
         current_location_text: 'Depot',
         eta_minutes: 0,
-        distance_miles: 0
+        distance_miles: 0,
+        latest_notification: 'Route cleared — ready for new trip.'
       }).eq('id', 1);
       await loadDriverStops();
-    }
-
-    function getRowBadge(index, phase) {
-      const { activeIdx, nextIdx } = getTargetIndices(phase);
-      if (index === activeIdx) {
-        if (phase === 'before_leaving') return { label: 'CURRENT', cls: 'bg-lime-500 text-white' };
-        if (phase === 'coming')         return { label: 'COMING + ETA', cls: 'bg-blue-600 text-white' };
-        if (phase === 'arrived')        return { label: 'ARRIVED', cls: 'bg-amber-500 text-white' };
-        if (phase === 'done')           return { label: 'COMPLETED NOW', cls: 'bg-purple-600 text-white' };
-        if (phase === 'coming_next')    return { label: 'CURRENT / COMING + ETA', cls: 'bg-blue-600 text-white' };
-      }
-      if (index === nextIdx) return { label: 'NEXT', cls: 'bg-blue-600 text-white' };
-      return { label: 'PENDING', cls: 'bg-slate-100 text-slate-600' };
     }
 
     async function loadDriverStops() {
       const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
       cachedStops = stops || [];
-      updateDriverLabels();
-
-      const list = document.getElementById('driverStopsList');
-      list.innerHTML = cachedStops.map((s, i) => {
-        const b = getRowBadge(i, currentPhase);
-        return `
-          <div class="p-3.5 bg-white border border-slate-200 rounded-2xl flex items-center justify-between gap-2 shadow-sm">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-extrabold text-sm text-slate-900">${i + 1}. ${s.house_name} ${s.lat ? '📍' : '⚠️'}</span>
-                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${b.cls}">${b.label}</span>
-              </div>
-              <p class="text-xs text-slate-500 truncate mt-0.5">${s.address}</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="moveStop(${i}, -1)" class="w-8 h-8 bg-slate-100 active:bg-slate-200 rounded-xl text-xs font-bold">↑</button>
-              <button onclick="moveStop(${i}, 1)" class="w-8 h-8 bg-slate-100 active:bg-slate-200 rounded-xl text-xs font-bold">↓</button>
-              <button onclick="deleteStop('${s.id}')" class="w-8 h-8 bg-rose-100 active:bg-rose-200 text-rose-700 rounded-xl text-xs font-bold">✕</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      if (activeIdx >= cachedStops.length) activeIdx = Math.max(0, cachedStops.length - 1);
+      renderDriverUI();
     }
 
     checkAuth();
