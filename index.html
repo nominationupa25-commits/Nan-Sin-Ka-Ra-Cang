@@ -9,9 +9,14 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    body { -webkit-tap-highlight-color: transparent; }
+    html, body {
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      -webkit-tap-highlight-color: transparent;
+    }
     .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 8px); }
-    .content-pad { padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 88px); }
+    .content-pad { padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 96px); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -19,7 +24,7 @@
 <body class="bg-slate-100 text-slate-900 min-h-[100dvh] font-sans antialiased">
 
   <!-- WELCOME CHOOSER SCREEN -->
-  <div id="welcomeScreen" class="min-h-[100dvh] w-full bg-[#0b5ed7] flex items-center justify-center px-6">
+  <div id="welcomeScreen" class="min-h-[100dvh] w-full bg-[#0b5ed7] flex items-center justify-center px-6 py-8">
     <div class="w-full max-w-sm bg-white rounded-3xl px-6 py-8 shadow-2xl text-center">
       <h1 class="text-xl sm:text-2xl font-extrabold text-[#0b4bb3] tracking-tight uppercase">
         NAN SINAH KAN RA CANG
@@ -43,7 +48,7 @@
   </div>
 
   <!-- PUBLIC VIEWER SCREEN -->
-  <div id="publicApp" class="hidden w-full max-w-lg mx-auto min-h-[100dvh] bg-slate-50 flex flex-col">
+  <div id="publicApp" class="hidden w-full max-w-lg mx-auto min-h-[100dvh] bg-slate-50">
 
     <!-- STICKY TOP HEADER -->
     <header class="bg-gradient-to-r from-blue-700 to-blue-600 text-white px-4 py-3.5 shadow-md flex items-center justify-between sticky top-0 z-30">
@@ -61,8 +66,8 @@
       </span>
     </header>
 
-    <!-- MAIN CONTENT WITH BOTTOM TAB BAR PADDING -->
-    <main class="flex-1 px-3.5 py-4 space-y-3.5 content-pad">
+    <!-- SCROLLABLE MAIN CONTENT -->
+    <main id="publicScrollArea" class="px-3.5 py-4 space-y-3.5 overflow-y-auto content-pad">
 
       <!-- ================= TAB 1: LIVE OVERVIEW ================= -->
       <div id="pub-tab-live" class="space-y-3.5">
@@ -78,7 +83,7 @@
           </div>
         </section>
 
-        <!-- COLOR-CHANGING CUSTOMER REMINDER CARD (Start Trip / During Trip / End Trip) -->
+        <!-- COLOR-CHANGING CUSTOMER REMINDER CARD -->
         <section id="tripReminderCard" class="rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -217,7 +222,7 @@
             <h3 class="font-extrabold text-sm text-slate-800">🗺️ Live Driver Map</h3>
             <span class="text-xs text-blue-600 font-bold">● Auto-GPS</span>
           </div>
-          <div id="map" class="h-[62dvh] w-full z-10"></div>
+          <div id="map" class="h-[60dvh] w-full z-10"></div>
         </section>
       </div>
 
@@ -294,6 +299,7 @@
           ? 'flex flex-col items-center justify-center text-blue-600 font-extrabold py-1'
           : 'flex flex-col items-center justify-center text-slate-400 font-semibold py-1';
       });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (tab === 'map') {
         initMapIfNeeded();
         renderAll();
@@ -333,6 +339,7 @@
     function openPublicView() {
       document.getElementById('welcomeScreen').classList.add('hidden');
       document.getElementById('publicApp').classList.remove('hidden');
+      window.scrollTo({ top: 0 });
       if (!dataInitialized) {
         dataInitialized = true;
         loadInitialData();
@@ -345,6 +352,7 @@
     function backToWelcome() {
       document.getElementById('publicApp').classList.add('hidden');
       document.getElementById('welcomeScreen').classList.remove('hidden');
+      window.scrollTo({ top: 0 });
     }
 
     function selectCustomerPlan(title) {
@@ -413,7 +421,6 @@
       const activeHouse = planStops[displayIdx] || null;
       const nextHouse = planStops[displayIdx + 1] || null;
 
-      // Render Customer Trip Plan Chooser Chips
       const chipsEl = document.getElementById('customerPlanChips');
       chipsEl.innerHTML = availablePlans.map(title => {
         const isSelected = title === selectedPlanTitle;
@@ -436,11 +443,9 @@
         liveTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700';
       }
 
-      // Header Trip Title
       document.getElementById('publicTripTitle').textContent = selectedPlanTitle;
       document.getElementById('selectedPlanCount').textContent = `${planStops.length} stop${planStops.length === 1 ? '' : 's'}`;
 
-      // Coming To Your House Card (Green House Name)
       document.getElementById('comingHouseName').textContent = activeHouse ? activeHouse.house_name : 'No houses in plan';
       document.getElementById('comingHouseAddr').textContent = activeHouse ? activeHouse.address : '—';
       document.getElementById('etaText').textContent = isViewingLivePlan ? `${eta} min` : '-- min';
@@ -449,7 +454,6 @@
         document.getElementById('lastUpdated').textContent = new Date(currentTripState.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
 
-      // Separate Current House Card
       document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'None';
       document.getElementById('currentHouseAddr').textContent = activeHouse ? activeHouse.address : 'No house scheduled';
       const curBadge = document.getElementById('currentHouseBadge');
@@ -470,11 +474,9 @@
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-lime-100 text-lime-800';
       }
 
-      // Separate Next House Card
       document.getElementById('nextHouseTitle').textContent = nextHouse ? nextHouse.house_name : 'None';
       document.getElementById('nextHouseAddr').textContent = nextHouse ? nextHouse.address : 'No additional stops after this';
 
-      // Color-Changing Customer Reminder Card (Start Trip / During Trip / End Trip)
       const reminderCard = document.getElementById('tripReminderCard');
       const reminderIcon = document.getElementById('tripReminderIcon');
       const reminderTitle = document.getElementById('tripReminderTitle');
@@ -529,7 +531,6 @@
         document.getElementById('noticeTabAnnouncement').textContent = currentTripState.latest_notification;
       }
 
-      // Separate Pending Houses Card & Completed Houses Card
       const pendingItems = [];
       const completedItems = [];
 
@@ -581,7 +582,6 @@
         `).join('');
       }
 
-      // Map Update
       if (map && currentTripState?.lat && currentTripState?.lng) {
         const coords = [currentTripState.lat, currentTripState.lng];
         if (!driverMarker) driverMarker = L.marker(coords, { icon: vanIcon }).addTo(map);
@@ -603,13 +603,12 @@
             L.marker([s.lat, s.lng], { icon: pinIcon }).addTo(stopMarkersLayer).bindPopup(`${i + 1}. ${s.house_name} (${s.address})`);
           }
         });
-        if (!isViewingLivePlan && bounds.length) {
+        if (!isViewingLivePlan && bounds.length && map) {
           map.fitBounds(bounds, { padding: [30, 30] });
         }
       }
       drawLiveRouteLine(planStops, idx, isViewingLivePlan);
 
-      // Full Route Houses List
       const container = document.getElementById('stopsList');
       if (!planStops.length) {
         container.innerHTML = `<p class="text-sm text-slate-400">No houses added to "${selectedPlanTitle}" yet.</p>`;
