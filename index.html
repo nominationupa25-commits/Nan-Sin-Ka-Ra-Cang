@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>CHRISTMAS ZAANVAH NAK — CCBC MIno Nan Sinah Kan Ra Cang</title>
+  <title>NAN SINAH KAN RA CANG — Driver & Public Trip System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -24,7 +24,7 @@
         NAN SINAH KAN RA CANG
       </h1>
       <p class="text-xs sm:text-sm font-medium text-slate-600 mt-1.5 mb-6">
-       CCBC Mino Christmas Zaanvah Nak
+        Driver &amp; Public Trip System
       </p>
 
       <div class="space-y-3.5">
@@ -64,7 +64,7 @@
       <!-- 0. CUSTOMER TRIP PLAN CHOOSER CARD -->
       <section class="bg-white rounded-3xl p-4 shadow-sm border border-blue-200">
         <div class="flex items-center justify-between mb-2">
-          <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">🗂️ Atang Hi Zoh Na Duhnak Thim Piak </p>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">🗂️ Choose Trip Plan to View</p>
           <span id="viewingLiveTag" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">● Live Active Plan</span>
         </div>
         <div id="customerPlanChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -78,7 +78,7 @@
           <div class="flex items-center gap-2.5">
             <span id="tripReminderIcon" class="text-2xl">🚦</span>
             <div>
-              <p class="text-[11px] font-extrabold uppercase tracking-wider opacity-75">Christmas Zaanvak Mi Um Kal Ning Hngalhternak</p>
+              <p class="text-[11px] font-extrabold uppercase tracking-wider opacity-75">Trip Reminder</p>
               <h2 id="tripReminderTitle" class="text-base font-extrabold leading-tight">Start Trip — Preparing Route</h2>
             </div>
           </div>
@@ -99,7 +99,7 @@
               🚐
             </div>
             <div class="min-w-0">
-              <p class="text-[11px] uppercase font-extrabold tracking-wider text-emerald-700">Nan Inn Ah Kan Ra Cang</p>
+              <p class="text-[11px] uppercase font-extrabold tracking-wider text-emerald-700">Coming To Your House</p>
               <h2 id="comingHouseName" class="text-2xl font-extrabold text-emerald-600 leading-snug truncate">Waiting...</h2>
               <p id="comingHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">—</p>
             </div>
@@ -111,14 +111,14 @@
           <div class="flex items-center gap-3 bg-emerald-50/70 p-3 rounded-2xl border border-emerald-200/70">
             <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-base shrink-0">🕒</div>
             <div>
-              <p class="text-[11px] text-slate-500 font-semibold">Mah Caan Hi Kan Rau Lai </p>
+              <p class="text-[11px] text-slate-500 font-semibold">ETA</p>
               <p id="etaText" class="text-base font-extrabold text-emerald-700">-- min</p>
             </div>
           </div>
           <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
             <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-base shrink-0">📍</div>
             <div>
-              <p class="text-[11px] text-slate-500 font-semibold">A Hlat, A Neih Hi </p>
+              <p class="text-[11px] text-slate-500 font-semibold">Distance</p>
               <p id="distText" class="text-base font-extrabold text-slate-900">-- mi</p>
             </div>
           </div>
@@ -130,7 +130,7 @@
         <!-- Current House Card -->
         <section class="bg-white rounded-3xl p-4 shadow-sm border border-lime-300">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lime-700"> Atu Kan Umnak Inn </span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lime-700">● Current House</span>
             <span id="currentHouseBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-lime-100 text-lime-800">CURRENT</span>
           </div>
           <h3 id="currentHouseTitle" class="text-lg font-extrabold text-slate-900 truncate">—</h3>
@@ -140,7 +140,7 @@
         <!-- Next House Card -->
         <section class="bg-white rounded-3xl p-4 shadow-sm border border-blue-300">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700"> Next, Inn Kal Nak Ding</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">➔ Next House</span>
             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">NEXT</span>
           </div>
           <h3 id="nextHouseTitle" class="text-lg font-extrabold text-slate-900 truncate">—</h3>
@@ -153,7 +153,7 @@
         <div class="flex items-center justify-between mb-1.5">
           <div class="flex items-center gap-2">
             <span class="text-lg">📢</span>
-            <h3 class="font-extrabold text-xs uppercase tracking-wider text-indigo-900">Mipi Theihternak</h3>
+            <h3 class="font-extrabold text-xs uppercase tracking-wider text-indigo-900">Customer Announcement</h3>
           </div>
           <span class="text-[11px] font-bold text-indigo-600">● Live Notice</span>
         </div>
@@ -174,7 +174,7 @@
       <!-- 6. ROUTE HOUSES STATUS LIST -->
       <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="font-extrabold text-sm text-slate-800">📋Mino Christmas Zaanvah Nak Ding Inn Pawl</h3>
+          <h3 class="font-extrabold text-sm text-slate-800">📋 All Houses in Selected Plan</h3>
           <span id="selectedPlanCount" class="text-xs font-bold text-slate-400">0 stops</span>
         </div>
         <div id="stopsList" class="space-y-2.5">
@@ -190,24 +190,56 @@
         </div>
         <div id="notificationList" class="space-y-2 max-h-40 overflow-y-auto"></div>
       </section>
+
+      <!-- 8. SEPARATE PENDING HOUSES CARD & COMPLETED HOUSES CARD (ABOVE FOOTER) -->
+      <div class="grid grid-cols-1 gap-3.5 pt-1">
+        <!-- Pending Houses Card -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-300">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              <h3 class="font-extrabold text-sm text-slate-800">⏳ Pending Houses</h3>
+            </div>
+            <span id="pendingCountBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0</span>
+          </div>
+          <div id="pendingHousesList" class="space-y-2">
+            <p class="text-xs text-slate-400">No pending houses.</p>
+          </div>
+        </section>
+
+        <!-- Completed Houses Card -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-purple-300">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+              <h3 class="font-extrabold text-sm text-purple-900">✓ Completed Houses</h3>
+            </div>
+            <span id="completedCountBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">0</span>
+          </div>
+          <div id="completedHousesList" class="space-y-2">
+            <p class="text-xs text-slate-400">No completed houses yet.</p>
+          </div>
+        </section>
+      </div>
     </main>
 
-    <footer class="bg-white border-t border-slate-200 px-4 py-3.5 safe-bottom flex justify-between items-center text-xs text-slate-500">
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 px-4 py-3.5 safe-bottom flex justify-between items-center text-xs text-slate-500 mt-2">
       <button onclick="backToWelcome()" class="text-slate-600 font-bold">← Home Screen</button>
       <a href="driver.html" class="text-blue-600 font-extrabold py-1 px-2">Driver Login →</a>
     </footer>
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const DEFAULT_PLAN = 'NAN SINAH KAN RA CANG';
 
     let currentTripState = null;
     let allDbStops = [];
-    let selectedPlanTitle = null; // null = follow driver's active plan automatically
+    let selectedPlanTitle = null;
     let map = null;
     let driverMarker = null;
     let routeLine = null;
@@ -280,18 +312,18 @@
 
     function getRowBadge(index, phase, activeIdx, eta, isViewingLivePlan) {
       if (!isViewingLivePlan) {
-        return { label: 'PLANNED STOP', badgeCls: 'bg-slate-100 text-slate-700', dotCls: 'bg-blue-500', pinColor: '#3b82f6' };
+        return { label: 'PLANNED STOP', badgeCls: 'bg-slate-100 text-slate-700', dotCls: 'bg-blue-500', pinColor: '#3b82f6', type: 'pending' };
       }
-      if (phase === 'end_trip') return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
-      if (index < activeIdx) return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
+      if (phase === 'end_trip') return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea', type: 'completed' };
+      if (index < activeIdx) return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea', type: 'completed' };
       if (index === activeIdx) {
-        if (phase === 'before_leaving') return { label: 'CURRENT', badgeCls: 'bg-lime-500 text-white', dotCls: 'bg-lime-500', pinColor: '#84cc16' };
-        if (phase === 'coming')         return { label: activeIdx > 1 ? `CURRENT / COMING (${eta}m)` : `Mah Caan Aa Duh Rih(${eta}m)`, badgeCls: 'bg-emerald-600 text-white', dotCls: 'bg-emerald-600', pinColor: '#16a34a' };
-        if (phase === 'arrived')        return { label: 'Nan Inn Kan Phan', badgeCls: 'bg-amber-500 text-white', dotCls: 'bg-amber-500', pinColor: '#f59e0b' };
-        if (phase === 'done')           return { label: 'Kal Cang Mi', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
+        if (phase === 'before_leaving') return { label: 'CURRENT', badgeCls: 'bg-lime-500 text-white', dotCls: 'bg-lime-500', pinColor: '#84cc16', type: 'current' };
+        if (phase === 'coming')         return { label: activeIdx > 1 ? `CURRENT / COMING (${eta}m)` : `COMING (${eta}m)`, badgeCls: 'bg-emerald-600 text-white', dotCls: 'bg-emerald-600', pinColor: '#16a34a', type: 'current' };
+        if (phase === 'arrived')        return { label: 'ARRIVED', badgeCls: 'bg-amber-500 text-white', dotCls: 'bg-amber-500', pinColor: '#f59e0b', type: 'current' };
+        if (phase === 'done')           return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea', type: 'completed' };
       }
-      if (index === activeIdx + 1) return { label: 'NEXT', badgeCls: 'bg-blue-600 text-white', dotCls: 'bg-blue-600', pinColor: '#2563eb' };
-      return { label: 'Kal Rih Lo Mi', badgeCls: 'bg-slate-100 text-slate-600', dotCls: 'bg-slate-400', pinColor: '#94a3b8' };
+      if (index === activeIdx + 1) return { label: 'NEXT', badgeCls: 'bg-blue-600 text-white', dotCls: 'bg-blue-600', pinColor: '#2563eb', type: 'next' };
+      return { label: 'PENDING', badgeCls: 'bg-slate-100 text-slate-600', dotCls: 'bg-slate-400', pinColor: '#94a3b8', type: 'pending' };
     }
 
     async function drawLiveRouteLine(planStops, idx, isViewingLivePlan) {
@@ -349,14 +381,13 @@
 
       const liveTag = document.getElementById('viewingLiveTag');
       if (isViewingLivePlan) {
-        liveTag.textContent = '● Zaahvah Nak Kan Thawk Cang';
+        liveTag.textContent = '● Live Active Plan';
         liveTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
       } else {
-        liveTag.textContent = 'Zaanvah Nak Ding ';
+        liveTag.textContent = 'Previewing Plan';
         liveTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700';
       }
 
-      // Header Trip Title
       document.getElementById('publicTripTitle').textContent = selectedPlanTitle;
       document.getElementById('selectedPlanCount').textContent = `${planStops.length} stop${planStops.length === 1 ? '' : 's'}`;
 
@@ -374,19 +405,19 @@
       document.getElementById('currentHouseAddr').textContent = activeHouse ? activeHouse.address : 'No house scheduled';
       const curBadge = document.getElementById('currentHouseBadge');
       if (!isViewingLivePlan) {
-        curBadge.textContent = 'Kan Thawknak Ding ';
+        curBadge.textContent = 'FIRST STOP';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700';
       } else if (phase === 'coming') {
-        curBadge.textContent = 'Nan Inn Kan Ra Lio';
+        curBadge.textContent = 'COMING';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
       } else if (phase === 'arrived') {
-        curBadge.textContent = 'Nan Inn Kan Phan';
+        curBadge.textContent = 'ARRIVED';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
       } else if (phase === 'done' || phase === 'end_trip') {
-        curBadge.textContent = 'Kan Dih Cang';
+        curBadge.textContent = 'COMPLETED NOW';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800';
       } else {
-        curBadge.textContent = 'Atu Kan Umnak';
+        curBadge.textContent = 'CURRENT';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-lime-100 text-lime-800';
       }
 
@@ -394,7 +425,7 @@
       document.getElementById('nextHouseTitle').textContent = nextHouse ? nextHouse.house_name : 'None';
       document.getElementById('nextHouseAddr').textContent = nextHouse ? nextHouse.address : 'No additional stops after this';
 
-      // Color-Changing Customer Reminder Card (Start Trip / During Trip / End Trip)
+      // Color-Changing Customer Reminder Card
       const reminderCard = document.getElementById('tripReminderCard');
       const reminderIcon = document.getElementById('tripReminderIcon');
       const reminderTitle = document.getElementById('tripReminderTitle');
@@ -406,16 +437,16 @@
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-blue-50 border-blue-200 text-blue-950 transition-colors';
         reminderIcon.textContent = '📋';
         reminderTitle.textContent = `Viewing Saved Plan: ${selectedPlanTitle}`;
-        reminderDesc.textContent = `Mino Zaanvah Lio Nak Hmun Cu "${livePlanTitle}" Ah Hin A Si. A Cung I Mah "${livePlanTitle}" Min Zawn Hi Rak Hmet`;
+        reminderDesc.textContent = `Driver is currently active on "${livePlanTitle}". Tap "${livePlanTitle}" above to follow live GPS.`;
         stagePill.textContent = 'SAVED PLAN';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-200 text-blue-950 shrink-0';
-        badge.textContent = 'Zaanvak Nak Ding Inn';
+        badge.textContent = 'PLAN VIEW';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-blue-900 text-white shrink-0';
       } else if (phase === 'end_trip') {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-purple-50 border-purple-300 text-purple-950 transition-colors';
         reminderIcon.textContent = '🏁';
-        reminderTitle.textContent = 'Tu Zaan  — Zaanvah Nak Ding Cu Kan Dih Cang ';
-        reminderDesc.textContent = 'Zaanvah nak cu tlamtling te in kan limh khawh. Lomhnak thinlung he inkaa nan awn i Naute laksawng nan pek. Christmas nan cungcio ah um ko seh, "Kan I Lawm!"';
+        reminderTitle.textContent = 'End Trip — Route Finished';
+        reminderDesc.textContent = 'All scheduled stops for today have been completed. Thank you!';
         stagePill.textContent = 'END TRIP';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-purple-200 text-purple-950 shrink-0';
         badge.textContent = 'END TRIP';
@@ -423,24 +454,24 @@
       } else if (phase === 'coming' || phase === 'arrived' || phase === 'done') {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-emerald-50 border-emerald-400 text-emerald-950 transition-colors';
         reminderIcon.textContent = '🚐';
-        reminderTitle.textContent = 'Charistmas Thawngtha — Aupi In Zaan Kan Vak Lio Cang';
+        reminderTitle.textContent = 'During Trip — Driver On Route';
         reminderDesc.textContent = activeHouse
           ? `Currently serving ${activeHouse.house_name}${nextHouse ? ` • Next: ${nextHouse.house_name}` : ''}`
           : 'Driver is actively on the route.';
-        stagePill.textContent = 'Zaanvah Lio Si Cang';
+        stagePill.textContent = 'DURING TRIP';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-950 shrink-0';
         badge.textContent = phase === 'coming' ? `COMING (${eta}m)` : (phase === 'arrived' ? 'ARRIVED' : 'COMPLETED NOW');
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-white shrink-0';
       } else {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors';
         reminderIcon.textContent = '🚦';
-        reminderTitle.textContent = 'Zaanvah Nak Ding Inn Thim Dih A Si Cang';
+        reminderTitle.textContent = 'Start Trip — Preparing to Leave';
         reminderDesc.textContent = activeHouse
-          ? `Biakinn Ah Kan Um Rih ${activeHouse.house_name}${nextHouse ? ` • Kan Thawknak Ding Inn Cu : ${nextHouse.house_name}` : ''}`
+          ? `Starting at ${activeHouse.house_name}${nextHouse ? ` • First stop after leaving: ${nextHouse.house_name}` : ''}`
           : 'Driver is preparing to start the trip.';
-        stagePill.textContent = 'Kan Thawk Rih Lo';
+        stagePill.textContent = 'START TRIP';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950 shrink-0';
-        badge.textContent = 'Kan Thawk Rih Lo';
+        badge.textContent = 'START TRIP';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 shrink-0';
       }
 
@@ -476,17 +507,33 @@
       }
       drawLiveRouteLine(planStops, idx, isViewingLivePlan);
 
-      // Houses List for Selected Plan
+      // All Houses List + Separate Pending & Completed Lists Above Footer
       const container = document.getElementById('stopsList');
+      const pendingEl = document.getElementById('pendingHousesList');
+      const completedEl = document.getElementById('completedHousesList');
+      const pendingBadge = document.getElementById('pendingCountBadge');
+      const completedBadge = document.getElementById('completedCountBadge');
+
       if (!planStops.length) {
         container.innerHTML = `<p class="text-sm text-slate-400">No houses added to "${selectedPlanTitle}" yet.</p>`;
+        pendingEl.innerHTML = '<p class="text-xs text-slate-400">No pending houses.</p>';
+        completedEl.innerHTML = '<p class="text-xs text-slate-400">No completed houses yet.</p>';
+        pendingBadge.textContent = '0';
+        completedBadge.textContent = '0';
         return;
       }
+
+      const pendingItems = [];
+      const completedItems = [];
 
       container.innerHTML = planStops.map((stop, i) => {
         const b = getRowBadge(i, phase, idx, eta, isViewingLivePlan);
         const { cleanNote } = extractStopPlan(stop);
         const nameColor = (isViewingLivePlan && i === idx) ? 'text-emerald-700' : 'text-slate-900';
+
+        if (b.type === 'pending') pendingItems.push({ stop, num: i + 1 });
+        if (b.type === 'completed') completedItems.push({ stop, num: i + 1 });
+
         return `
           <div class="p-3.5 rounded-2xl bg-white border ${(isViewingLivePlan && i === idx) ? 'border-emerald-400 bg-emerald-50/20' : 'border-slate-200'} flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
@@ -501,6 +548,34 @@
           </div>
         `;
       }).join('');
+
+      // Render Pending Houses Card (Above Footer)
+      pendingBadge.textContent = String(pendingItems.length);
+      pendingEl.innerHTML = pendingItems.length
+        ? pendingItems.map(item => `
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-extrabold text-xs text-slate-900 truncate">${item.num}. ${item.stop.house_name}</p>
+                <p class="text-[11px] text-slate-500 truncate">${item.stop.address}</p>
+              </div>
+              <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 shrink-0">PENDING</span>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-slate-400">No pending houses.</p>';
+
+      // Render Completed Houses Card (Above Footer)
+      completedBadge.textContent = String(completedItems.length);
+      completedEl.innerHTML = completedItems.length
+        ? completedItems.map(item => `
+            <div class="p-3 rounded-2xl bg-purple-50/60 border border-purple-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-extrabold text-xs text-purple-950 truncate">${item.num}. ${item.stop.house_name}</p>
+                <p class="text-[11px] text-purple-700/80 truncate">${item.stop.address}</p>
+              </div>
+              <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-purple-600 text-white shrink-0">COMPLETED NOW</span>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-slate-400">No completed houses yet.</p>';
     }
 
     function renderNotifications(items) {
