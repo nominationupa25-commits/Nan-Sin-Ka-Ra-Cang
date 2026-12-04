@@ -60,7 +60,6 @@
       <!-- TAB 1: HOME -->
       <div id="tab-home" class="flex-1 px-4 pt-4 space-y-3.5 overflow-y-auto content-pad">
 
-        <!-- Trip Title & Stage Reminder Card -->
         <div id="driverReminderCard" class="rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
@@ -83,10 +82,9 @@
           </div>
         </div>
 
-        <!-- Coming To Your House Card -->
         <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-300">
-          <p class="text-[11px] text-emerald-700 font-extrabold uppercase tracking-wider">Coming To Your House</p>
-          <p id="homeComingHouse" class="font-extrabold text-xl text-emerald-600 truncate mt-0.5">—</p>
+          <p id="driverMainCardTitle" class="text-[11px] text-emerald-700 font-extrabold uppercase tracking-wider">START TRIP</p>
+          <p id="homeComingHouse" class="font-extrabold text-lg sm:text-xl text-emerald-600 mt-0.5">We will Start In Your House</p>
           <div class="grid grid-cols-2 gap-3 mt-3 pt-2.5 border-t border-slate-100">
             <div class="flex items-center gap-2.5 bg-emerald-50/70 p-2.5 rounded-2xl">
               <span class="text-base">🕒</span>
@@ -105,7 +103,6 @@
           </div>
         </div>
 
-        <!-- Current & Next House Cards -->
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-lime-300">
             <p class="text-[11px] text-lime-700 font-extrabold uppercase">● Current House</p>
@@ -117,7 +114,6 @@
           </div>
         </div>
 
-        <!-- Driver Status Action Buttons -->
         <div class="space-y-2.5 pt-0.5">
           <button onclick="pressComing()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-extrabold py-4 rounded-2xl text-base shadow-md flex items-center justify-center gap-2">
             🚗 COMING TO YOUR HOUSE
@@ -136,7 +132,6 @@
           </div>
         </div>
 
-        <!-- Customer Announcement Card -->
         <div class="bg-indigo-50/70 rounded-3xl p-4 shadow-sm border border-indigo-200 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-xs uppercase tracking-wider text-indigo-900">📢 Customer Announcement Card</h3>
@@ -230,7 +225,7 @@
         <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-sm text-slate-900">📋 All Saved Trip Plans</h3>
-            <span class="text-[11px] font-bold text-blue-600">Customers can view all</span>
+            <span class="text-[11px] font-bold text-blue-600">Synced with Public View</span>
           </div>
           <div id="savedPlansList" class="space-y-2">
             <p class="text-xs text-slate-400">Loading trip plans...</p>
@@ -280,9 +275,6 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const STORAGE_PLANS_KEY = 'ns_driver_saved_plans_v1';
-    const STORAGE_DELETED_KEY = 'ns_driver_deleted_plans_v1';
-
     let gpsWatchId = null;
     let lastGpsPos = null;
     let lastOsrmCallTime = 0;
@@ -296,25 +288,6 @@
     let liveEta = 0;
     let driverMap = null;
     let driverMapMarker = null;
-
-    function loadPlanRegistry() {
-      try {
-        const rawSaved = JSON.parse(localStorage.getItem(STORAGE_PLANS_KEY) || '[]');
-        const rawDeleted = JSON.parse(localStorage.getItem(STORAGE_DELETED_KEY) || '[]');
-        savedPlanTitles = Array.isArray(rawSaved) ? rawSaved.filter(Boolean) : [];
-        deletedPlanTitles = new Set(Array.isArray(rawDeleted) ? rawDeleted.filter(Boolean) : []);
-      } catch (e) {
-        savedPlanTitles = [];
-        deletedPlanTitles = new Set();
-      }
-    }
-
-    function persistPlanRegistry() {
-      try {
-        localStorage.setItem(STORAGE_PLANS_KEY, JSON.stringify(savedPlanTitles));
-        localStorage.setItem(STORAGE_DELETED_KEY, JSON.stringify(Array.from(deletedPlanTitles)));
-      } catch (e) {}
-    }
 
     function extractStopPlan(stop) {
       const note = stop.note || '';
@@ -331,19 +304,33 @@
     }
 
     function parseStateStatus(rawStatus) {
-      if (!rawStatus) return { phase: 'before_leaving', idx: 0, tripTitle: '' };
-      const [mainPart, titlePart] = rawStatus.split('|');
-      const tripTitle = titlePart !== undefined ? titlePart.trim() : '';
+      if (!rawStatus) return { phase: 'before_leaving', idx: 0, tripTitle: '', deletedList: [] };
+      const parts = rawStatus.split('|');
+      const mainPart = parts[0] || 'before_leaving:0';
+      const tripTitle = (parts[1] || '').trim();
+      let deletedList = [];
+      if (parts[2] && parts[2].startsWith('DEL:')) {
+        deletedList = parts[2].slice(4).split(',').map(s => decodeURIComponent(s.trim())).filter(Boolean);
+      }
       if (mainPart.includes(':')) {
         const [p, i] = mainPart.split(':');
-        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0), tripTitle };
+        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0), tripTitle, deletedList };
       }
-      return { phase: mainPart || 'before_leaving', idx: 0, tripTitle };
+      return { phase: mainPart || 'before_leaving', idx: 0, tripTitle, deletedList };
     }
 
-    function encodeStateStatus(phase, idx, title) {
+    function encodeStateStatus(phase, idx, title, deletedSet) {
       const cleanTitle = (title || '').replace(/\|/g, '-').trim();
-      return `${phase}:${idx}|${cleanTitle}`;
+      const encodedDel = Array.from(deletedSet || []).map(t => encodeURIComponent(t)).join(',');
+      return `${phase}:${idx}|${cleanTitle}|DEL:${encodedDel}`;
+    }
+
+    function getDriverCardTitle() {
+      if (currentPhase === 'before_leaving') return 'START TRIP';
+      if (currentPhase === 'arrived') return 'WE ARE ARRIVE THIS HOUSE';
+      if (currentPhase === 'serving') return 'NOW SERVING THIS HOUSE';
+      if (currentPhase === 'done' || currentPhase === 'end_trip') return 'COMPLETED THIS HOUSE';
+      return 'COMING TO YOUR HOUSE';
     }
 
     function getBadgeForHouse(index) {
@@ -377,6 +364,8 @@
 
     function renderDriverUI() {
       const activeLabel = currentTripTitle || 'No Active Trip Plan';
+      const isBeforeLeaving = currentPhase === 'before_leaving';
+      const firstHouse = cachedStops[0] || null;
       const activeHouse = cachedStops[activeIdx] || null;
       const nextHouse = cachedStops[activeIdx + 1] || null;
 
@@ -385,9 +374,18 @@
       document.getElementById('addCardPlanName').textContent = activeLabel;
       document.getElementById('resetPlanName').textContent = activeLabel;
       document.getElementById('editTripTitleInput').value = currentTripTitle;
+      document.getElementById('driverMainCardTitle').textContent = getDriverCardTitle();
 
-      document.getElementById('homeComingHouse').textContent = activeHouse ? activeHouse.house_name : 'No stops in plan';
-      document.getElementById('homeActiveHouse').textContent = activeHouse ? activeHouse.house_name : 'None';
+      if (!currentTripTitle) {
+        document.getElementById('homeComingHouse').textContent = 'No active trip plan';
+        document.getElementById('homeActiveHouse').textContent = 'None';
+      } else if (isBeforeLeaving) {
+        document.getElementById('homeComingHouse').textContent = 'We will Start In Your House';
+        document.getElementById('homeActiveHouse').textContent = firstHouse ? `First: ${firstHouse.house_name}` : 'We will Start In Your House';
+      } else {
+        document.getElementById('homeComingHouse').textContent = activeHouse ? activeHouse.house_name : 'No stops in plan';
+        document.getElementById('homeActiveHouse').textContent = activeHouse ? activeHouse.house_name : 'None';
+      }
       document.getElementById('homeNextHouse').textContent = nextHouse ? nextHouse.house_name : 'None';
       document.getElementById('mapNextName').textContent = activeHouse ? activeHouse.house_name : 'None';
 
@@ -505,7 +503,6 @@
     }
 
     async function checkAuth() {
-      loadPlanRegistry();
       const { data: { session } } = await db.auth.getSession();
       if (session) {
         document.getElementById('loginView').classList.add('hidden');
@@ -515,10 +512,10 @@
           const parsed = parseStateStatus(st.status);
           currentPhase = parsed.phase;
           activeIdx = parsed.idx;
+          deletedPlanTitles = new Set(parsed.deletedList);
           currentTripTitle = deletedPlanTitles.has(parsed.tripTitle) ? '' : parsed.tripTitle;
           if (currentTripTitle && !savedPlanTitles.includes(currentTripTitle)) {
             savedPlanTitles.push(currentTripTitle);
-            persistPlanRegistry();
           }
           liveEta = st.eta_minutes || 0;
         }
@@ -619,8 +616,10 @@
       renderDriverUI();
       const targetHouse = cachedStops[activeIdx];
       await db.from('trip_state').update({
-        status: encodeStateStatus(currentPhase, activeIdx, currentTripTitle),
-        current_location_text: targetHouse ? targetHouse.house_name : (currentTripTitle || 'Route'),
+        status: encodeStateStatus(currentPhase, activeIdx, currentTripTitle, deletedPlanTitles),
+        current_location_text: currentPhase === 'before_leaving'
+          ? 'We will Start In Your House'
+          : (targetHouse ? targetHouse.house_name : (currentTripTitle || 'No Active Trip Plan')),
         latest_notification: msg,
         updated_at: new Date().toISOString()
       }).eq('id', 1);
@@ -634,9 +633,12 @@
       if (!currentTripTitle) return alert('Create or activate a Trip Plan first!');
       activeIdx = 0;
       currentPhase = 'before_leaving';
-      const cur = cachedStops[0]?.house_name || 'Current house';
-      const nxt = cachedStops[1]?.house_name || 'Next house';
-      await syncStateToDb(`🚦 Start Trip (${currentTripTitle}): ${cur} → CURRENT • ${nxt} → NEXT`);
+      const firstHouseName = cachedStops[0]?.house_name;
+      await syncStateToDb(
+        firstHouseName
+          ? `🚦 We will Start In Your House — ${firstHouseName}`
+          : '🚦 We will Start In Your House'
+      );
     }
 
     async function pressComing() {
@@ -692,7 +694,6 @@
       if (!savedPlanTitles.includes(newTitle)) {
         savedPlanTitles.push(newTitle);
       }
-      persistPlanRegistry();
 
       currentTripTitle = newTitle;
       currentPhase = 'before_leaving';
@@ -700,7 +701,7 @@
       input.value = '';
 
       await loadDriverStops();
-      await syncStateToDb(`🗂️ Created Trip Plan: ${newTitle}`);
+      await syncStateToDb(`🚦 We will Start In Your House (${newTitle})`);
       switchTab('stops');
     }
 
@@ -709,13 +710,17 @@
       if (!savedPlanTitles.includes(title)) {
         savedPlanTitles.push(title);
       }
-      persistPlanRegistry();
 
       currentTripTitle = title;
       currentPhase = 'before_leaving';
       activeIdx = 0;
       await loadDriverStops();
-      await syncStateToDb(`🗂️ Active Trip Plan: ${title}`);
+      const firstHouseName = cachedStops[0]?.house_name;
+      await syncStateToDb(
+        firstHouseName
+          ? `🚦 We will Start In Your House — ${firstHouseName}`
+          : `🚦 We will Start In Your House (${title})`
+      );
       switchTab('home');
     }
 
@@ -734,7 +739,6 @@
       deletedPlanTitles.add(currentTripTitle);
       deletedPlanTitles.delete(newTitle);
       if (!savedPlanTitles.includes(newTitle)) savedPlanTitles.push(newTitle);
-      persistPlanRegistry();
 
       currentTripTitle = newTitle;
       await loadDriverStops();
@@ -752,8 +756,6 @@
 
       savedPlanTitles = savedPlanTitles.filter(t => t !== title);
       deletedPlanTitles.add(title);
-      persistPlanRegistry();
-
       allDbStops = allDbStops.filter(s => extractStopPlan(s).planTitle !== title);
 
       if (title === currentTripTitle) {
@@ -763,9 +765,10 @@
         currentPhase = 'before_leaving';
         liveEta = 0;
         await loadDriverStops();
-        await syncStateToDb(currentTripTitle ? `🗂️ Switched to Trip Plan: ${currentTripTitle}` : '🗑️ Active trip plan deleted');
+        await syncStateToDb(currentTripTitle ? `🚦 We will Start In Your House (${currentTripTitle})` : `🗑️ Deleted Trip Plan: ${title}`);
       } else {
         await loadDriverStops();
+        await syncStateToDb(`🗑️ Deleted Trip Plan: ${title}`);
       }
     }
 
