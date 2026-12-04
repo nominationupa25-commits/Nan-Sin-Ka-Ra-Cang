@@ -65,7 +65,7 @@
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="text-[11px] font-extrabold uppercase tracking-wider opacity-75">Active Trip Plan</p>
-              <h2 id="driverTripTitleDisplay" class="font-extrabold text-base truncate">NAN SINAH KAN RA CANG</h2>
+              <h2 id="driverTripTitleDisplay" class="font-extrabold text-base truncate">No Active Trip Plan</h2>
             </div>
             <span id="driverStagePill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950 shrink-0">START TRIP</span>
           </div>
@@ -83,7 +83,7 @@
           </div>
         </div>
 
-        <!-- Coming To Your House Card (Green House Name) -->
+        <!-- Coming To Your House Card -->
         <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-300">
           <p class="text-[11px] text-emerald-700 font-extrabold uppercase tracking-wider">Coming To Your House</p>
           <p id="homeComingHouse" class="font-extrabold text-xl text-emerald-600 truncate mt-0.5">—</p>
@@ -105,7 +105,7 @@
           </div>
         </div>
 
-        <!-- Separate Current House Card & Next House Card -->
+        <!-- Current & Next House Cards -->
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-lime-300">
             <p class="text-[11px] text-lime-700 font-extrabold uppercase">● Current House</p>
@@ -116,7 +116,7 @@
             <p id="homeNextHouse" class="font-extrabold text-sm text-blue-900 truncate mt-1">—</p>
           </div>
         </div>
-        
+
         <!-- Driver Status Action Buttons -->
         <div class="space-y-2.5 pt-0.5">
           <button onclick="pressComing()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-extrabold py-4 rounded-2xl text-base shadow-md flex items-center justify-center gap-2">
@@ -136,7 +136,6 @@
           </div>
         </div>
 
-
         <!-- Customer Announcement Card -->
         <div class="bg-indigo-50/70 rounded-3xl p-4 shadow-sm border border-indigo-200 space-y-2.5">
           <div class="flex items-center justify-between">
@@ -148,29 +147,6 @@
             Post Customer Announcement
           </button>
         </div>
-
-        <!-- SEPARATE PENDING HOUSES CARD & COMPLETED HOUSES CARD (ABOVE BOTTOM BAR) -->
-        <div class="space-y-3 pt-1">
-          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-300">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-extrabold text-xs uppercase tracking-wider text-slate-700">⏳ Pending Houses</h3>
-              <span id="driverPendingBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0</span>
-            </div>
-            <div id="driverPendingList" class="space-y-1.5">
-              <p class="text-xs text-slate-400">No pending houses.</p>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-3xl p-4 shadow-sm border border-purple-300">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-extrabold text-xs uppercase tracking-wider text-purple-900">✓ Completed Houses</h3>
-              <span id="driverCompletedBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">0</span>
-            </div>
-            <div id="driverCompletedList" class="space-y-1.5">
-              <p class="text-xs text-slate-400">No completed houses yet.</p>
-            </div>
-          </div>
-        </div>
       </div>
 
       <!-- TAB 2: EDIT TRIP & STOPS -->
@@ -178,7 +154,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="font-extrabold text-lg text-slate-900">Edit Trip &amp; Stops</h2>
-            <p id="stopsPlanSubtitle" class="text-xs font-bold text-blue-600">Plan: NAN SINAH KAN RA CANG</p>
+            <p id="stopsPlanSubtitle" class="text-xs font-bold text-blue-600">Active Plan: None</p>
           </div>
           <button onclick="document.getElementById('addStopCard').scrollIntoView({behavior:'smooth'})" class="px-3.5 py-2 rounded-full bg-blue-600 text-white font-bold text-xs shadow">
             + Add House
@@ -231,7 +207,7 @@
         </div>
       </div>
 
-      <!-- TAB 4: TRIP PLANS & ANNOUNCEMENTS -->
+      <!-- TAB 4: CREATE & SWITCH TRIP PLANS -->
       <div id="tab-more" class="hidden flex-1 px-4 pt-4 space-y-4 overflow-y-auto content-pad">
 
         <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-blue-200 space-y-3">
@@ -304,7 +280,8 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const DEFAULT_PLAN = 'NAN SINAH KAN RA CANG';
+    const STORAGE_PLANS_KEY = 'ns_driver_saved_plans_v1';
+    const STORAGE_DELETED_KEY = 'ns_driver_deleted_plans_v1';
 
     let gpsWatchId = null;
     let lastGpsPos = null;
@@ -313,29 +290,50 @@
     let cachedStops = [];
     let currentPhase = 'before_leaving';
     let activeIdx = 0;
-    let currentTripTitle = DEFAULT_PLAN;
+    let currentTripTitle = '';
+    let savedPlanTitles = [];
+    let deletedPlanTitles = new Set();
     let liveEta = 0;
     let driverMap = null;
     let driverMapMarker = null;
+
+    function loadPlanRegistry() {
+      try {
+        const rawSaved = JSON.parse(localStorage.getItem(STORAGE_PLANS_KEY) || '[]');
+        const rawDeleted = JSON.parse(localStorage.getItem(STORAGE_DELETED_KEY) || '[]');
+        savedPlanTitles = Array.isArray(rawSaved) ? rawSaved.filter(Boolean) : [];
+        deletedPlanTitles = new Set(Array.isArray(rawDeleted) ? rawDeleted.filter(Boolean) : []);
+      } catch (e) {
+        savedPlanTitles = [];
+        deletedPlanTitles = new Set();
+      }
+    }
+
+    function persistPlanRegistry() {
+      try {
+        localStorage.setItem(STORAGE_PLANS_KEY, JSON.stringify(savedPlanTitles));
+        localStorage.setItem(STORAGE_DELETED_KEY, JSON.stringify(Array.from(deletedPlanTitles)));
+      } catch (e) {}
+    }
 
     function extractStopPlan(stop) {
       const note = stop.note || '';
       const match = note.match(/^\[PLAN:(.*?)\]\s*(.*)$/s);
       if (match) {
-        return { planTitle: match[1].trim() || DEFAULT_PLAN, cleanNote: match[2] || '' };
+        return { planTitle: match[1].trim() || 'Default Plan', cleanNote: match[2] || '' };
       }
-      return { planTitle: DEFAULT_PLAN, cleanNote: note };
+      return { planTitle: 'Default Plan', cleanNote: note };
     }
 
     function encodeStopNote(planTitle, cleanNote) {
-      const safeTitle = (planTitle || DEFAULT_PLAN).replace(/\]/g, ')').trim();
+      const safeTitle = (planTitle || 'Default Plan').replace(/\]/g, ')').trim();
       return `[PLAN:${safeTitle}] ${(cleanNote || '').trim()}`.trim();
     }
 
     function parseStateStatus(rawStatus) {
-      if (!rawStatus) return { phase: 'before_leaving', idx: 0, tripTitle: DEFAULT_PLAN };
+      if (!rawStatus) return { phase: 'before_leaving', idx: 0, tripTitle: '' };
       const [mainPart, titlePart] = rawStatus.split('|');
-      const tripTitle = titlePart && titlePart.trim() ? titlePart.trim() : DEFAULT_PLAN;
+      const tripTitle = titlePart !== undefined ? titlePart.trim() : '';
       if (mainPart.includes(':')) {
         const [p, i] = mainPart.split(':');
         return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0), tripTitle };
@@ -344,11 +342,11 @@
     }
 
     function encodeStateStatus(phase, idx, title) {
-      const cleanTitle = (title || DEFAULT_PLAN).replace(/\|/g, '-').trim();
+      const cleanTitle = (title || '').replace(/\|/g, '-').trim();
       return `${phase}:${idx}|${cleanTitle}`;
     }
 
-        function getBadgeForHouse(index) {
+    function getBadgeForHouse(index) {
       if (currentPhase === 'end_trip') return { label: 'COMPLETED THIS HOUSE', cls: 'bg-purple-600 text-white' };
       if (index < activeIdx) return { label: 'COMPLETED THIS HOUSE', cls: 'bg-purple-600 text-white' };
       if (index === activeIdx) {
@@ -362,62 +360,33 @@
       return { label: 'PENDING', cls: 'bg-slate-100 text-slate-600' };
     }
 
-    async function pressComing() {
-      if (!cachedStops.length) return alert('Add houses to this trip plan first!');
-      if (currentPhase === 'before_leaving' || currentPhase === 'done') {
-        if (activeIdx + 1 < cachedStops.length) activeIdx += 1;
-      }
-      currentPhase = 'coming';
-      const target = cachedStops[activeIdx]?.house_name || 'Next house';
-      const after = cachedStops[activeIdx + 1]?.house_name;
-      await syncStateToDb(`🚗 COMING TO YOUR HOUSE: ${target}${after ? ` • ${after} remains NEXT` : ''}`);
-    }
-
-    async function pressArrived() {
-      if (!cachedStops.length) return alert('Add houses to this trip plan first!');
-      currentPhase = 'arrived';
-      const target = cachedStops[activeIdx]?.house_name || 'House';
-      const after = cachedStops[activeIdx + 1]?.house_name;
-      await syncStateToDb(`🏠 WE ARE ARRIVE THIS HOUSE: ${target}${after ? ` • ${after} remains NEXT` : ''}`);
-    }
-
-    async function pressServe() {
-      if (!cachedStops.length) return alert('Add houses to this trip plan first!');
-      currentPhase = 'serving';
-      const target = cachedStops[activeIdx]?.house_name || 'House';
-      const after = cachedStops[activeIdx + 1]?.house_name;
-      await syncStateToDb(`🛎️ NOW SERVING THIS HOUSE: ${target}${after ? ` • ${after} remains NEXT` : ''}`);
-    }
-
-    async function pressDone() {
-      if (!cachedStops.length) return alert('Add houses to this trip plan first!');
-      currentPhase = 'done';
-      const target = cachedStops[activeIdx];
-      if (target && target.status !== 'completed') {
-        await db.from('stops').update({ status: 'completed', completed_at: new Date().toISOString() }).eq('id', target.id);
-      }
-      const after = cachedStops[activeIdx + 1]?.house_name;
-      await syncStateToDb(`✓ COMPLETED THIS HOUSE: ${target?.house_name || 'House'}${after ? ` • ${after} remains NEXT` : ''}`);
-    }
-
-
     function getAllPlanTitles() {
-      const set = new Set([currentTripTitle]);
-      allDbStops.forEach(s => set.add(extractStopPlan(s).planTitle));
+      const set = new Set();
+      savedPlanTitles.forEach(t => {
+        if (t && !deletedPlanTitles.has(t)) set.add(t);
+      });
+      allDbStops.forEach(s => {
+        const t = extractStopPlan(s).planTitle;
+        if (t && !deletedPlanTitles.has(t)) set.add(t);
+      });
+      if (currentTripTitle && !deletedPlanTitles.has(currentTripTitle)) {
+        set.add(currentTripTitle);
+      }
       return Array.from(set);
     }
 
     function renderDriverUI() {
+      const activeLabel = currentTripTitle || 'No Active Trip Plan';
       const activeHouse = cachedStops[activeIdx] || null;
       const nextHouse = cachedStops[activeIdx + 1] || null;
 
-      document.getElementById('driverTripTitleDisplay').textContent = currentTripTitle;
-      document.getElementById('stopsPlanSubtitle').textContent = `Active Plan: ${currentTripTitle}`;
-      document.getElementById('addCardPlanName').textContent = currentTripTitle;
-      document.getElementById('resetPlanName').textContent = currentTripTitle;
+      document.getElementById('driverTripTitleDisplay').textContent = activeLabel;
+      document.getElementById('stopsPlanSubtitle').textContent = `Active Plan: ${activeLabel}`;
+      document.getElementById('addCardPlanName').textContent = activeLabel;
+      document.getElementById('resetPlanName').textContent = activeLabel;
       document.getElementById('editTripTitleInput').value = currentTripTitle;
 
-      document.getElementById('homeComingHouse').textContent = activeHouse ? activeHouse.house_name : 'No stops in plan yet';
+      document.getElementById('homeComingHouse').textContent = activeHouse ? activeHouse.house_name : 'No stops in plan';
       document.getElementById('homeActiveHouse').textContent = activeHouse ? activeHouse.house_name : 'None';
       document.getElementById('homeNextHouse').textContent = nextHouse ? nextHouse.house_name : 'None';
       document.getElementById('mapNextName').textContent = activeHouse ? activeHouse.house_name : 'None';
@@ -428,7 +397,7 @@
         card.className = 'rounded-3xl p-4 shadow-sm border-2 bg-purple-50 border-purple-300 text-purple-950 transition-colors';
         pill.textContent = 'END TRIP';
         pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-purple-200 text-purple-950 shrink-0';
-      } else if (currentPhase === 'coming' || currentPhase === 'arrived' || currentPhase === 'done') {
+      } else if (currentPhase === 'coming' || currentPhase === 'arrived' || currentPhase === 'serving' || currentPhase === 'done') {
         card.className = 'rounded-3xl p-4 shadow-sm border-2 bg-emerald-50 border-emerald-400 text-emerald-950 transition-colors';
         pill.textContent = 'DURING TRIP';
         pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-950 shrink-0';
@@ -438,19 +407,15 @@
         pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950 shrink-0';
       }
 
-      const pendingItems = [];
-      const completedItems = [];
-
       const list = document.getElementById('driverStopsList');
-      if (!cachedStops.length) {
+      if (!currentTripTitle) {
+        list.innerHTML = `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center text-xs font-bold text-amber-900">No active trip plan. Go to the "Plans" tab to create a new Trip Plan!</div>`;
+      } else if (!cachedStops.length) {
         list.innerHTML = `<div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 text-center text-xs font-bold text-blue-900">No houses added to "${currentTripTitle}" yet. Add its addresses below!</div>`;
       } else {
         list.innerHTML = cachedStops.map((s, i) => {
           const b = getBadgeForHouse(i);
           const { cleanNote } = extractStopPlan(s);
-          if (b.type === 'pending') pendingItems.push({ stop: s, num: i + 1 });
-          if (b.type === 'completed') completedItems.push({ stop: s, num: i + 1 });
-
           return `
             <div class="p-3.5 bg-white border ${i === activeIdx ? 'border-emerald-400' : 'border-slate-200'} rounded-2xl flex items-center justify-between gap-2 shadow-sm">
               <div class="min-w-0">
@@ -472,27 +437,6 @@
         }).join('');
       }
 
-      // Render Driver Home Pending & Completed Cards
-      document.getElementById('driverPendingBadge').textContent = String(pendingItems.length);
-      document.getElementById('driverPendingList').innerHTML = pendingItems.length
-        ? pendingItems.map(item => `
-            <div class="py-2 px-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-slate-800 truncate">${item.num}. ${item.stop.house_name}</span>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 shrink-0">PENDING</span>
-            </div>
-          `).join('')
-        : '<p class="text-xs text-slate-400">No pending houses.</p>';
-
-      document.getElementById('driverCompletedBadge').textContent = String(completedItems.length);
-      document.getElementById('driverCompletedList').innerHTML = completedItems.length
-        ? completedItems.map(item => `
-            <div class="py-2 px-3 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-purple-950 truncate">${item.num}. ${item.stop.house_name}</span>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-600 text-white shrink-0">COMPLETED NOW</span>
-            </div>
-          `).join('')
-        : '<p class="text-xs text-slate-400">No completed houses yet.</p>';
-
       renderSavedPlans();
     }
 
@@ -500,10 +444,14 @@
       const container = document.getElementById('savedPlansList');
       if (!container) return;
       const titles = getAllPlanTitles();
-      container.innerHTML = titles.map(title => {
+      if (!titles.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400">No saved trip plans. Create a new Trip Plan above.</p>`;
+        return;
+      }
+
+      container.innerHTML = titles.map((title, idx) => {
         const count = allDbStops.filter(s => extractStopPlan(s).planTitle === title).length;
         const isActive = title === currentTripTitle;
-        const escapedTitle = title.replace(/'/g, "\\'");
         return `
           <div class="p-3 rounded-2xl border ${isActive ? 'bg-emerald-50/70 border-emerald-400' : 'bg-slate-50 border-slate-200'} flex items-center justify-between gap-2">
             <div class="min-w-0">
@@ -514,12 +462,25 @@
               <p class="text-[11px] text-slate-500 mt-0.5">${count} separate house${count === 1 ? '' : 's'}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${!isActive ? `<button onclick="activateTripPlan('${escapedTitle}')" class="px-3 py-1.5 rounded-xl bg-blue-600 active:bg-blue-700 text-white text-xs font-extrabold">Activate</button>` : ''}
-              <button onclick="deleteTripPlan('${escapedTitle}')" class="px-2.5 py-1.5 rounded-xl bg-rose-100 active:bg-rose-200 text-rose-700 text-xs font-bold">✕</button>
+              ${!isActive ? `<button type="button" data-action="activate" data-plan-idx="${idx}" class="plan-row-btn px-3 py-1.5 rounded-xl bg-blue-600 active:bg-blue-700 text-white text-xs font-extrabold">Activate</button>` : ''}
+              <button type="button" data-action="delete" data-plan-idx="${idx}" class="plan-row-btn px-2.5 py-1.5 rounded-xl bg-rose-100 active:bg-rose-200 text-rose-700 text-xs font-bold" title="Delete Trip Plan">✕</button>
             </div>
           </div>
         `;
       }).join('');
+
+      container.querySelectorAll('.plan-row-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const planIdx = parseInt(btn.getAttribute('data-plan-idx'), 10);
+          const targetTitle = titles[planIdx];
+          if (!targetTitle) return;
+          if (btn.getAttribute('data-action') === 'activate') {
+            activateTripPlan(targetTitle);
+          } else if (btn.getAttribute('data-action') === 'delete') {
+            deleteTripPlan(targetTitle);
+          }
+        });
+      });
     }
 
     function switchTab(tab) {
@@ -530,7 +491,7 @@
           ? 'flex flex-col items-center justify-center text-blue-600 font-extrabold py-1'
           : 'flex flex-col items-center justify-center text-slate-400 font-semibold py-1';
       });
-      const titles = { home: currentTripTitle, stops: 'Edit Trip & Stops', map: 'Trip Map', more: 'Trip Plans & Notices' };
+      const titles = { home: currentTripTitle || 'Driver Home', stops: 'Edit Trip & Stops', map: 'Trip Map', more: 'Trip Plans & Notices' };
       document.getElementById('headerTitle').textContent = titles[tab];
       if (tab === 'map') initDriverMap();
     }
@@ -544,6 +505,7 @@
     }
 
     async function checkAuth() {
+      loadPlanRegistry();
       const { data: { session } } = await db.auth.getSession();
       if (session) {
         document.getElementById('loginView').classList.add('hidden');
@@ -553,7 +515,11 @@
           const parsed = parseStateStatus(st.status);
           currentPhase = parsed.phase;
           activeIdx = parsed.idx;
-          currentTripTitle = parsed.tripTitle;
+          currentTripTitle = deletedPlanTitles.has(parsed.tripTitle) ? '' : parsed.tripTitle;
+          if (currentTripTitle && !savedPlanTitles.includes(currentTripTitle)) {
+            savedPlanTitles.push(currentTripTitle);
+            persistPlanRegistry();
+          }
           liveEta = st.eta_minutes || 0;
         }
         await loadDriverStops();
@@ -654,15 +620,18 @@
       const targetHouse = cachedStops[activeIdx];
       await db.from('trip_state').update({
         status: encodeStateStatus(currentPhase, activeIdx, currentTripTitle),
-        current_location_text: targetHouse ? targetHouse.house_name : 'Route',
+        current_location_text: targetHouse ? targetHouse.house_name : (currentTripTitle || 'Route'),
         latest_notification: msg,
         updated_at: new Date().toISOString()
       }).eq('id', 1);
-      await db.from('notifications').insert({ message: msg });
+      if (msg) {
+        await db.from('notifications').insert({ message: msg });
+      }
       if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
     }
 
     async function pressBeforeLeaving() {
+      if (!currentTripTitle) return alert('Create or activate a Trip Plan first!');
       activeIdx = 0;
       currentPhase = 'before_leaving';
       const cur = cachedStops[0]?.house_name || 'Current house';
@@ -678,7 +647,7 @@
       currentPhase = 'coming';
       const target = cachedStops[activeIdx]?.house_name || 'Next house';
       const after = cachedStops[activeIdx + 1]?.house_name;
-      await syncStateToDb(`🚗 COMING (${currentTripTitle}) to ${target}${after ? ` • ${after} remains NEXT` : ''}`);
+      await syncStateToDb(`🚗 COMING TO YOUR HOUSE: ${target}${after ? ` • ${after} remains NEXT` : ''}`);
     }
 
     async function pressArrived() {
@@ -686,7 +655,15 @@
       currentPhase = 'arrived';
       const target = cachedStops[activeIdx]?.house_name || 'House';
       const after = cachedStops[activeIdx + 1]?.house_name;
-      await syncStateToDb(`🏠 ARRIVED at ${target}${after ? ` • ${after} remains NEXT` : ''}`);
+      await syncStateToDb(`🏠 WE ARE ARRIVE THIS HOUSE: ${target}${after ? ` • ${after} remains NEXT` : ''}`);
+    }
+
+    async function pressServe() {
+      if (!cachedStops.length) return alert('Add houses to this trip plan first!');
+      currentPhase = 'serving';
+      const target = cachedStops[activeIdx]?.house_name || 'House';
+      const after = cachedStops[activeIdx + 1]?.house_name;
+      await syncStateToDb(`🛎️ NOW SERVING THIS HOUSE: ${target}${after ? ` • ${after} remains NEXT` : ''}`);
     }
 
     async function pressDone() {
@@ -697,10 +674,11 @@
         await db.from('stops').update({ status: 'completed', completed_at: new Date().toISOString() }).eq('id', target.id);
       }
       const after = cachedStops[activeIdx + 1]?.house_name;
-      await syncStateToDb(`✓ COMPLETED NOW: ${target?.house_name || 'House'}${after ? ` • ${after} remains NEXT` : ''}`);
+      await syncStateToDb(`✓ COMPLETED THIS HOUSE: ${target?.house_name || 'House'}${after ? ` • ${after} remains NEXT` : ''}`);
     }
 
     async function pressEndTrip() {
+      if (!currentTripTitle) return alert('Create or activate a Trip Plan first!');
       currentPhase = 'end_trip';
       await syncStateToDb(`🏁 End Trip: ${currentTripTitle} completed for today!`);
     }
@@ -709,6 +687,12 @@
       const input = document.getElementById('newPlanTitleInput');
       const newTitle = input.value.trim();
       if (!newTitle) return alert('Enter a new Trip Title (e.g. Trip Title 2)');
+
+      deletedPlanTitles.delete(newTitle);
+      if (!savedPlanTitles.includes(newTitle)) {
+        savedPlanTitles.push(newTitle);
+      }
+      persistPlanRegistry();
 
       currentTripTitle = newTitle;
       currentPhase = 'before_leaving';
@@ -721,6 +705,12 @@
     }
 
     async function activateTripPlan(title) {
+      deletedPlanTitles.delete(title);
+      if (!savedPlanTitles.includes(title)) {
+        savedPlanTitles.push(title);
+      }
+      persistPlanRegistry();
+
       currentTripTitle = title;
       currentPhase = 'before_leaving';
       activeIdx = 0;
@@ -730,6 +720,7 @@
     }
 
     async function renameCurrentTripPlan() {
+      if (!currentTripTitle) return alert('No active trip plan to rename');
       const newTitle = document.getElementById('editTripTitleInput').value.trim();
       if (!newTitle) return alert('Enter a trip title');
       if (newTitle === currentTripTitle) return;
@@ -738,6 +729,13 @@
         const { cleanNote } = extractStopPlan(s);
         await db.from('stops').update({ note: encodeStopNote(newTitle, cleanNote) }).eq('id', s.id);
       }
+
+      savedPlanTitles = savedPlanTitles.filter(t => t !== currentTripTitle);
+      deletedPlanTitles.add(currentTripTitle);
+      deletedPlanTitles.delete(newTitle);
+      if (!savedPlanTitles.includes(newTitle)) savedPlanTitles.push(newTitle);
+      persistPlanRegistry();
+
       currentTripTitle = newTitle;
       await loadDriverStops();
       await syncStateToDb(`✏️ Trip Plan renamed to: ${newTitle}`);
@@ -746,19 +744,28 @@
 
     async function deleteTripPlan(title) {
       const planStops = allDbStops.filter(s => extractStopPlan(s).planTitle === title);
-      if (!confirm(`Delete trip plan "${title}" and its ${planStops.length} house(s)?`)) return;
+      if (!confirm(`Delete trip plan "${title}"${planStops.length ? ` and its ${planStops.length} house(s)` : ''}?`)) return;
 
       for (const s of planStops) {
         await db.from('stops').delete().eq('id', s.id);
       }
-      await loadDriverStops();
+
+      savedPlanTitles = savedPlanTitles.filter(t => t !== title);
+      deletedPlanTitles.add(title);
+      persistPlanRegistry();
+
+      allDbStops = allDbStops.filter(s => extractStopPlan(s).planTitle !== title);
+
       if (title === currentTripTitle) {
-        const remaining = getAllPlanTitles().filter(t => t !== title);
-        currentTripTitle = remaining[0] || DEFAULT_PLAN;
+        const remaining = getAllPlanTitles();
+        currentTripTitle = remaining[0] || '';
         activeIdx = 0;
         currentPhase = 'before_leaving';
+        liveEta = 0;
         await loadDriverStops();
-        await syncStateToDb(`🗂️ Switched to Trip Plan: ${currentTripTitle}`);
+        await syncStateToDb(currentTripTitle ? `🗂️ Switched to Trip Plan: ${currentTripTitle}` : '🗑️ Active trip plan deleted');
+      } else {
+        await loadDriverStops();
       }
     }
 
@@ -786,6 +793,7 @@
     }
 
     async function addStop() {
+      if (!currentTripTitle) return alert('Create a Trip Plan first in the "Plans" tab!');
       const house_name = document.getElementById('houseName').value.trim();
       const address = document.getElementById('houseAddr').value.trim();
       const rawNote = document.getElementById('houseNote').value.trim();
@@ -861,6 +869,7 @@
     }
 
     async function resetActivePlanStops() {
+      if (!currentTripTitle) return alert('No active trip plan selected.');
       if (!confirm(`Delete only the stops inside "${currentTripTitle}"? Other trip plans will stay safe.`)) return;
       for (const s of cachedStops) {
         await db.from('stops').delete().eq('id', s.id);
@@ -875,7 +884,9 @@
     async function loadDriverStops() {
       const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
       allDbStops = stops || [];
-      cachedStops = allDbStops.filter(s => extractStopPlan(s).planTitle === currentTripTitle);
+      cachedStops = currentTripTitle
+        ? allDbStops.filter(s => extractStopPlan(s).planTitle === currentTripTitle)
+        : [];
       if (activeIdx >= cachedStops.length) activeIdx = Math.max(0, cachedStops.length - 1);
       renderDriverUI();
     }
