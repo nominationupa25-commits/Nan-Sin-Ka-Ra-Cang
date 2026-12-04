@@ -752,15 +752,34 @@
       alert('Trip plan renamed!');
     }
 
-    async function clearAllNotifications(skipConfirm = false) {
+        async function clearAllNotifications(skipConfirm = false) {
       if (!skipConfirm && !confirm('Remove all notification messages and clear the customer announcement?')) return;
-      await db.from('notifications').delete().not('id', 'is', null);
+
+      const { error: delError } = await db
+        .from('notifications')
+        .delete()
+        .gte('id', 0);
+
+      if (delError) {
+        const { error: fallbackError } = await db
+          .from('notifications')
+          .delete()
+          .neq('message', '');
+
+        if (fallbackError) {
+          alert(`Could not delete notifications: ${fallbackError.message}. Check your Supabase DELETE policy on notifications.`);
+          return;
+        }
+      }
+
       await db.from('trip_state').update({
         latest_notification: '',
         updated_at: new Date().toISOString()
       }).eq('id', 1);
+
       if (!skipConfirm) alert('All notification messages removed!');
     }
+
 
     async function deleteTripPlan(title) {
       const planStops = allDbStops.filter(s => extractStopPlan(s).planTitle === title);
