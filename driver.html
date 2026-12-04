@@ -84,7 +84,7 @@
 
         <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-300">
           <p id="driverMainCardTitle" class="text-[11px] text-emerald-700 font-extrabold uppercase tracking-wider">START TRIP</p>
-          <p id="homeComingHouse" class="font-extrabold text-lg sm:text-xl text-emerald-600 mt-0.5">We will Start In Your House</p>
+          <p id="homeComingHouse" class="font-extrabold text-lg sm:text-xl text-emerald-600 mt-0.5">We will start in your house</p>
           <div class="grid grid-cols-2 gap-3 mt-3 pt-2.5 border-t border-slate-100">
             <div class="flex items-center gap-2.5 bg-emerald-50/70 p-2.5 rounded-2xl">
               <span class="text-base">🕒</span>
@@ -378,6 +378,7 @@
       const activeLabel = currentTripTitle || 'No Active Trip Plan';
       const isBeforeLeaving = currentPhase === 'before_leaving';
       const firstHouse = cachedStops[0] || null;
+      const secondHouse = cachedStops[1] || null;
       const activeHouse = cachedStops[activeIdx] || null;
       const nextHouse = cachedStops[activeIdx + 1] || null;
 
@@ -392,8 +393,10 @@
         document.getElementById('homeComingHouse').textContent = 'No active trip plan';
         document.getElementById('homeActiveHouse').textContent = 'None';
       } else if (isBeforeLeaving) {
-        document.getElementById('homeComingHouse').textContent = 'We will Start In Your House';
-        document.getElementById('homeActiveHouse').textContent = firstHouse ? `First: ${firstHouse.house_name}` : 'We will Start In Your House';
+        document.getElementById('homeComingHouse').textContent = secondHouse
+          ? `${secondHouse.house_name} — We will start in your house`
+          : 'We will start in your house';
+        document.getElementById('homeActiveHouse').textContent = firstHouse ? firstHouse.house_name : 'None';
       } else {
         document.getElementById('homeComingHouse').textContent = activeHouse ? activeHouse.house_name : 'No stops in plan';
         document.getElementById('homeActiveHouse').textContent = activeHouse ? activeHouse.house_name : 'None';
@@ -633,10 +636,11 @@
     async function syncStateToDb(msg) {
       renderDriverUI();
       const targetHouse = cachedStops[activeIdx];
+      const secondHouse = cachedStops[1];
       const payload = {
         status: encodeStateStatus(currentPhase, activeIdx, currentTripTitle, deletedPlanTitles, clearedAfterTs),
         current_location_text: currentPhase === 'before_leaving'
-          ? 'We will Start In Your House'
+          ? (secondHouse ? `${secondHouse.house_name} — We will start in your house` : 'We will start in your house')
           : (targetHouse ? targetHouse.house_name : (currentTripTitle || 'No Active Trip Plan')),
         updated_at: new Date().toISOString()
       };
@@ -654,11 +658,11 @@
       if (!currentTripTitle) return alert('Create or activate a Trip Plan first!');
       activeIdx = 0;
       currentPhase = 'before_leaving';
-      const firstHouseName = cachedStops[0]?.house_name;
+      const secondHouseName = cachedStops[1]?.house_name;
       await syncStateToDb(
-        firstHouseName
-          ? `🚦 We will Start In Your House — ${firstHouseName}`
-          : '🚦 We will Start In Your House'
+        secondHouseName
+          ? `🚦 ${secondHouseName} — We will start in your house`
+          : '🚦 We will start in your house'
       );
     }
 
@@ -722,7 +726,7 @@
       input.value = '';
 
       await loadDriverStops();
-      await syncStateToDb(`🚦 We will Start In Your House (${newTitle})`);
+      await syncStateToDb(`🚦 We will start in your house (${newTitle})`);
       switchTab('stops');
     }
 
@@ -736,11 +740,11 @@
       currentPhase = 'before_leaving';
       activeIdx = 0;
       await loadDriverStops();
-      const firstHouseName = cachedStops[0]?.house_name;
+      const secondHouseName = cachedStops[1]?.house_name;
       await syncStateToDb(
-        firstHouseName
-          ? `🚦 We will Start In Your House — ${firstHouseName}`
-          : `🚦 We will Start In Your House (${title})`
+        secondHouseName
+          ? `🚦 ${secondHouseName} — We will start in your house`
+          : `🚦 We will start in your house (${title})`
       );
       switchTab('home');
     }
