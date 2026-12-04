@@ -81,7 +81,6 @@
       <!-- TAB 1: LIVE OVERVIEW -->
       <div id="pub-tab-live" class="space-y-3.5">
 
-        <!-- CUSTOMER TRIP PLAN CHOOSER CARD -->
         <section class="bg-white rounded-3xl p-4 shadow-sm border border-blue-200">
           <div class="flex items-center justify-between mb-2">
             <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">🗂️ Choose Trip Plan to View</p>
@@ -92,7 +91,6 @@
           </div>
         </section>
 
-        <!-- COLOR-CHANGING TRIP REMINDER CARD -->
         <section id="tripReminderCard" class="rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -111,7 +109,6 @@
           </p>
         </section>
 
-        <!-- MAIN HOUSE STATUS CARD -->
         <section id="mainHouseCard" class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-300 transition-colors">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
@@ -145,7 +142,6 @@
           </div>
         </section>
 
-        <!-- CURRENT & NEXT HOUSE CARDS -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <section class="bg-white rounded-3xl p-4 shadow-sm border border-lime-300">
             <div class="flex items-center justify-between mb-1.5">
@@ -166,7 +162,6 @@
           </section>
         </div>
 
-        <!-- CUSTOMER ANNOUNCEMENT CARD -->
         <section class="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-3xl p-4 shadow-sm border border-indigo-200">
           <div class="flex items-center justify-between mb-1.5">
             <div class="flex items-center gap-2">
@@ -181,7 +176,7 @@
         </section>
       </div>
 
-      <!-- TAB 2: HOUSES (Separate Pending & Completed Cards) -->
+      <!-- TAB 2: HOUSES -->
       <div id="pub-tab-houses" class="hidden space-y-3.5">
         <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/90">
           <div class="flex items-center justify-between mb-3">
@@ -630,10 +625,9 @@
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 shrink-0';
       }
 
-      if (currentTripState?.latest_notification) {
-        document.getElementById('customerAnnouncementText').textContent = currentTripState.latest_notification;
-        document.getElementById('noticeTabAnnouncement').textContent = currentTripState.latest_notification;
-      }
+      const announcementMsg = currentTripState?.latest_notification || 'Welcome! Live route updates and driver notices will appear here.';
+      document.getElementById('customerAnnouncementText').textContent = announcementMsg;
+      document.getElementById('noticeTabAnnouncement').textContent = announcementMsg;
 
       const pendingItems = [];
       const completedItems = [];
@@ -767,7 +761,7 @@
           allDbStops = stops || [];
           renderAll();
         })
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, async () => {
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, async () => {
           const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(10);
           renderNotifications(notifs || []);
         })
