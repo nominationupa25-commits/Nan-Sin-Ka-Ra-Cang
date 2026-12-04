@@ -97,7 +97,7 @@
               <span id="tripReminderIcon" class="text-2xl">🚦</span>
               <div>
                 <p class="text-[11px] font-extrabold uppercase tracking-wider opacity-75">Trip Reminder</p>
-                <h2 id="tripReminderTitle" class="text-base font-extrabold leading-tight">We will Start In Your House</h2>
+                <h2 id="tripReminderTitle" class="text-base font-extrabold leading-tight">Start Trip</h2>
               </div>
             </div>
             <span id="tripStagePill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950 shrink-0">
@@ -105,7 +105,7 @@
             </span>
           </div>
           <p id="tripReminderDesc" class="text-xs font-semibold mt-2 opacity-90 leading-snug">
-            We will Start In Your House
+            We will start in your house
           </p>
         </section>
 
@@ -117,7 +117,7 @@
               </div>
               <div class="min-w-0">
                 <p id="mainCardStatusTitle" class="text-[11px] uppercase font-extrabold tracking-wider text-emerald-700">START TRIP</p>
-                <h2 id="comingHouseName" class="text-xl sm:text-2xl font-extrabold text-emerald-600 leading-snug">We will Start In Your House</h2>
+                <h2 id="comingHouseName" class="text-xl sm:text-2xl font-extrabold text-emerald-600 leading-snug">We will start in your house</h2>
                 <p id="comingHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">—</p>
               </div>
             </div>
@@ -452,6 +452,7 @@
 
       const displayIdx = isViewingLivePlan ? idx : 0;
       const firstHouse = planStops[0] || null;
+      const secondHouse = planStops[1] || null;
       const activeHouse = planStops[displayIdx] || null;
       const nextHouse = planStops[displayIdx + 1] || null;
 
@@ -500,8 +501,10 @@
         houseNameEl.textContent = 'No active trip plan';
         houseAddrEl.textContent = '—';
       } else if (isBeforeLeaving) {
-        houseNameEl.textContent = 'We will Start In Your House';
-        houseAddrEl.textContent = '—';
+        houseNameEl.textContent = secondHouse
+          ? `${secondHouse.house_name} — We will start in your house`
+          : 'We will start in your house';
+        houseAddrEl.textContent = secondHouse ? secondHouse.address : '—';
       } else {
         houseNameEl.textContent = activeHouse ? activeHouse.house_name : 'No houses in plan';
         houseAddrEl.textContent = activeHouse ? activeHouse.address : '—';
@@ -546,8 +549,8 @@
       }
 
       if (isBeforeLeaving) {
-        document.getElementById('currentHouseTitle').textContent = 'We will Start In Your House';
-        document.getElementById('currentHouseAddr').textContent = '—';
+        document.getElementById('currentHouseTitle').textContent = firstHouse ? firstHouse.house_name : 'None';
+        document.getElementById('currentHouseAddr').textContent = firstHouse ? firstHouse.address : 'No house scheduled';
       } else {
         document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'None';
         document.getElementById('currentHouseAddr').textContent = activeHouse ? activeHouse.address : 'No house scheduled';
@@ -624,10 +627,10 @@
       } else {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors';
         reminderIcon.textContent = '🚦';
-        reminderTitle.textContent = 'We will Start In Your House';
-        reminderDesc.textContent = firstHouse
-          ? `We will Start In Your House — ${firstHouse.house_name}`
-          : 'We will Start In Your House';
+        reminderTitle.textContent = 'Start Trip';
+        reminderDesc.textContent = secondHouse
+          ? `${secondHouse.house_name} — We will start in your house`
+          : 'We will start in your house';
         stagePill.textContent = 'START TRIP';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950 shrink-0';
         badge.textContent = 'START TRIP';
@@ -639,7 +642,6 @@
       document.getElementById('customerAnnouncementText').textContent = announcementMsg;
       document.getElementById('noticeTabAnnouncement').textContent = announcementMsg;
 
-      // Filter out any notifications created before the driver's latest clear cutoff
       const visibleNotifs = allNotifications.filter(n => {
         if (!clearedAfter) return true;
         const ts = new Date(n.created_at).getTime();
