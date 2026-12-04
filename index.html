@@ -277,6 +277,7 @@
 
     let currentTripState = null;
     let allDbStops = [];
+    let allNotifications = [];
     let selectedPlanTitle = null;
     let map = null;
     let driverMarker = null;
@@ -314,20 +315,28 @@
     }
 
     function parseStateStatus(rawStatus) {
-      if (!rawStatus) return { phase: 'before_leaving', idx: 0, tripTitle: '', deletedSet: new Set() };
+      if (!rawStatus) return { phase: 'before_leaving', idx: 0, tripTitle: '', deletedSet: new Set(), clearedAfter: 0 };
       const parts = rawStatus.split('|');
       const mainPart = parts[0] || 'before_leaving:0';
       const tripTitle = (parts[1] || '').trim();
       let deletedSet = new Set();
-      if (parts[2] && parts[2].startsWith('DEL:')) {
-        const list = parts[2].slice(4).split(',').map(s => decodeURIComponent(s.trim())).filter(Boolean);
-        deletedSet = new Set(list);
+      let clearedAfter = 0;
+
+      for (let k = 2; k < parts.length; k++) {
+        const seg = parts[k] || '';
+        if (seg.startsWith('DEL:')) {
+          const list = seg.slice(4).split(',').map(s => decodeURIComponent(s.trim())).filter(Boolean);
+          deletedSet = new Set(list);
+        } else if (seg.startsWith('CLR:')) {
+          clearedAfter = parseInt(seg.slice(4), 10) || 0;
+        }
       }
+
       if (mainPart.includes(':')) {
         const [p, i] = mainPart.split(':');
-        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0), tripTitle, deletedSet };
+        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0), tripTitle, deletedSet, clearedAfter };
       }
-      return { phase: mainPart || 'before_leaving', idx: 0, tripTitle, deletedSet };
+      return { phase: mainPart || 'before_leaving', idx: 0, tripTitle, deletedSet, clearedAfter };
     }
 
     function getMainCardTitleByPhase(phase, isViewingLivePlan) {
@@ -425,7 +434,7 @@
     }
 
     function renderAll() {
-      const { phase, idx, tripTitle: rawLivePlan, deletedSet } = parseStateStatus(currentTripState?.status);
+      const { phase, idx, tripTitle: rawLivePlan, deletedSet, clearedAfter } = parseStateStatus(currentTripState?.status);
       const livePlanTitle = (rawLivePlan && !deletedSet.has(rawLivePlan)) ? rawLivePlan : '';
       const availablePlans = getAllAvailablePlans(livePlanTitle, deletedSet);
 
@@ -625,9 +634,18 @@
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 shrink-0';
       }
 
-      const announcementMsg = currentTripState?.latest_notification || 'Welcome! Live route updates and driver notices will appear here.';
+      const rawAnn = (currentTripState?.latest_notification || '').trim();
+      const announcementMsg = rawAnn || 'Welcome! Live route updates and driver notices will appear here.';
       document.getElementById('customerAnnouncementText').textContent = announcementMsg;
       document.getElementById('noticeTabAnnouncement').textContent = announcementMsg;
+
+      // Filter out any notifications created before the driver's latest clear cutoff
+      const visibleNotifs = allNotifications.filter(n => {
+        if (!clearedAfter) return true;
+        const ts = new Date(n.created_at).getTime();
+        return ts > clearedAfter;
+      });
+      renderNotifications(visibleNotifs);
 
       const pendingItems = [];
       const completedItems = [];
@@ -743,11 +761,11 @@
     async function loadInitialData() {
       const { data: state } = await db.from('trip_state').select('*').eq('id', 1).single();
       const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
+      const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(20);
       currentTripState = state;
       allDbStops = stops || [];
+      allNotifications = notifs || [];
       renderAll();
-      const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(10);
-      renderNotifications(notifs || []);
     }
 
     function subscribeRealtime() {
@@ -762,8 +780,9 @@
           renderAll();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, async () => {
-          const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(10);
-          renderNotifications(notifs || []);
+          const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(20);
+          allNotifications = notifs || [];
+          renderAll();
         })
         .subscribe();
     }
