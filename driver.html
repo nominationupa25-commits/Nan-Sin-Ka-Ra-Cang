@@ -116,22 +116,26 @@
             <p id="homeNextHouse" class="font-extrabold text-sm text-blue-900 truncate mt-1">—</p>
           </div>
         </div>
-
+        
         <!-- Driver Status Action Buttons -->
         <div class="space-y-2.5 pt-0.5">
           <button onclick="pressComing()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-extrabold py-4 rounded-2xl text-base shadow-md flex items-center justify-center gap-2">
-            🚗 COMING
+            🚗 COMING TO YOUR HOUSE
           </button>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="pressArrived()" class="bg-amber-500 active:bg-amber-600 text-white font-extrabold py-3.5 rounded-2xl text-base shadow flex items-center justify-center gap-2">
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="pressArrived()" class="bg-amber-500 active:bg-amber-600 text-white font-extrabold py-3.5 px-2 rounded-2xl text-xs sm:text-sm shadow flex items-center justify-center gap-1">
               🏠 ARRIVED
             </button>
-            <button onclick="pressDone()" class="bg-purple-600 active:bg-purple-700 text-white font-extrabold py-3.5 rounded-2xl text-base shadow flex items-center justify-center gap-2">
+            <button onclick="pressServe()" class="bg-sky-600 active:bg-sky-700 text-white font-extrabold py-3.5 px-2 rounded-2xl text-xs sm:text-sm shadow flex items-center justify-center gap-1">
+              🛎️ SERVE
+            </button>
+            <button onclick="pressDone()" class="bg-purple-600 active:bg-purple-700 text-white font-extrabold py-3.5 px-2 rounded-2xl text-xs sm:text-sm shadow flex items-center justify-center gap-1">
               ✓ DONE
             </button>
           </div>
         </div>
+
 
         <!-- Customer Announcement Card -->
         <div class="bg-indigo-50/70 rounded-3xl p-4 shadow-sm border border-indigo-200 space-y-2.5">
@@ -344,18 +348,58 @@
       return `${phase}:${idx}|${cleanTitle}`;
     }
 
-    function getBadgeForHouse(index) {
-      if (currentPhase === 'end_trip') return { label: 'COMPLETED NOW', cls: 'bg-purple-600 text-white', type: 'completed' };
-      if (index < activeIdx) return { label: 'COMPLETED NOW', cls: 'bg-purple-600 text-white', type: 'completed' };
+        function getBadgeForHouse(index) {
+      if (currentPhase === 'end_trip') return { label: 'COMPLETED THIS HOUSE', cls: 'bg-purple-600 text-white' };
+      if (index < activeIdx) return { label: 'COMPLETED THIS HOUSE', cls: 'bg-purple-600 text-white' };
       if (index === activeIdx) {
-        if (currentPhase === 'before_leaving') return { label: 'CURRENT', cls: 'bg-lime-500 text-white', type: 'current' };
-        if (currentPhase === 'coming')         return { label: activeIdx > 1 ? `CURRENT / COMING (${liveEta}m)` : `COMING (${liveEta}m)`, cls: 'bg-emerald-600 text-white', type: 'current' };
-        if (currentPhase === 'arrived')        return { label: 'ARRIVED', cls: 'bg-amber-500 text-white', type: 'current' };
-        if (currentPhase === 'done')           return { label: 'COMPLETED NOW', cls: 'bg-purple-600 text-white', type: 'completed' };
+        if (currentPhase === 'before_leaving') return { label: 'CURRENT', cls: 'bg-lime-500 text-white' };
+        if (currentPhase === 'coming')         return { label: activeIdx > 1 ? `COMING TO YOUR HOUSE (${liveEta}m)` : `COMING (${liveEta}m)`, cls: 'bg-emerald-600 text-white' };
+        if (currentPhase === 'arrived')        return { label: 'WE ARE ARRIVE THIS HOUSE', cls: 'bg-amber-500 text-white' };
+        if (currentPhase === 'serving')        return { label: 'NOW SERVING THIS HOUSE', cls: 'bg-sky-600 text-white' };
+        if (currentPhase === 'done')           return { label: 'COMPLETED THIS HOUSE', cls: 'bg-purple-600 text-white' };
       }
-      if (index === activeIdx + 1) return { label: 'NEXT', cls: 'bg-blue-600 text-white', type: 'next' };
-      return { label: 'PENDING', cls: 'bg-slate-100 text-slate-600', type: 'pending' };
+      if (index === activeIdx + 1) return { label: 'NEXT', cls: 'bg-blue-600 text-white' };
+      return { label: 'PENDING', cls: 'bg-slate-100 text-slate-600' };
     }
+
+    async function pressComing() {
+      if (!cachedStops.length) return alert('Add houses to this trip plan first!');
+      if (currentPhase === 'before_leaving' || currentPhase === 'done') {
+        if (activeIdx + 1 < cachedStops.length) activeIdx += 1;
+      }
+      currentPhase = 'coming';
+      const target = cachedStops[activeIdx]?.house_name || 'Next house';
+      const after = cachedStops[activeIdx + 1]?.house_name;
+      await syncStateToDb(`🚗 COMING TO YOUR HOUSE: ${target}${after ? ` • ${after} remains NEXT` : ''}`);
+    }
+
+    async function pressArrived() {
+      if (!cachedStops.length) return alert('Add houses to this trip plan first!');
+      currentPhase = 'arrived';
+      const target = cachedStops[activeIdx]?.house_name || 'House';
+      const after = cachedStops[activeIdx + 1]?.house_name;
+      await syncStateToDb(`🏠 WE ARE ARRIVE THIS HOUSE: ${target}${after ? ` • ${after} remains NEXT` : ''}`);
+    }
+
+    async function pressServe() {
+      if (!cachedStops.length) return alert('Add houses to this trip plan first!');
+      currentPhase = 'serving';
+      const target = cachedStops[activeIdx]?.house_name || 'House';
+      const after = cachedStops[activeIdx + 1]?.house_name;
+      await syncStateToDb(`🛎️ NOW SERVING THIS HOUSE: ${target}${after ? ` • ${after} remains NEXT` : ''}`);
+    }
+
+    async function pressDone() {
+      if (!cachedStops.length) return alert('Add houses to this trip plan first!');
+      currentPhase = 'done';
+      const target = cachedStops[activeIdx];
+      if (target && target.status !== 'completed') {
+        await db.from('stops').update({ status: 'completed', completed_at: new Date().toISOString() }).eq('id', target.id);
+      }
+      const after = cachedStops[activeIdx + 1]?.house_name;
+      await syncStateToDb(`✓ COMPLETED THIS HOUSE: ${target?.house_name || 'House'}${after ? ` • ${after} remains NEXT` : ''}`);
+    }
+
 
     function getAllPlanTitles() {
       const set = new Set([currentTripTitle]);
