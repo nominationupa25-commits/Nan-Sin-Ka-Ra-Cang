@@ -66,7 +66,7 @@
           ←
         </button>
         <div class="min-w-0">
-          <h1 id="publicTripTitle" class="font-extrabold text-base tracking-tight leading-tight truncate">NAN SINAH KAN RA CANG</h1>
+          <h1 id="publicTripTitle" class="font-extrabold text-base tracking-tight leading-tight truncate">No Active Trip Plan</h1>
           <p class="text-[11px] text-blue-100">Live Public Route Tracker</p>
         </div>
       </div>
@@ -78,7 +78,7 @@
     <!-- SCROLLABLE MAIN CONTENT -->
     <main id="publicScrollArea" class="px-3.5 py-4 space-y-3.5 content-pad">
 
-      <!-- ================= TAB 1: LIVE OVERVIEW ================= -->
+      <!-- TAB 1: LIVE OVERVIEW -->
       <div id="pub-tab-live" class="space-y-3.5">
 
         <!-- CUSTOMER TRIP PLAN CHOOSER CARD -->
@@ -92,14 +92,14 @@
           </div>
         </section>
 
-        <!-- COLOR-CHANGING CUSTOMER REMINDER CARD -->
+        <!-- COLOR-CHANGING TRIP REMINDER CARD -->
         <section id="tripReminderCard" class="rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
               <span id="tripReminderIcon" class="text-2xl">🚦</span>
               <div>
                 <p class="text-[11px] font-extrabold uppercase tracking-wider opacity-75">Trip Reminder</p>
-                <h2 id="tripReminderTitle" class="text-base font-extrabold leading-tight">Start Trip — Preparing Route</h2>
+                <h2 id="tripReminderTitle" class="text-base font-extrabold leading-tight">We will Start In Your House</h2>
               </div>
             </div>
             <span id="tripStagePill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950 shrink-0">
@@ -107,11 +107,11 @@
             </span>
           </div>
           <p id="tripReminderDesc" class="text-xs font-semibold mt-2 opacity-90 leading-snug">
-            Driver is preparing to leave. Watch below for live arrival updates.
+            We will Start In Your House
           </p>
         </section>
 
-        <!-- MAIN HOUSE STATUS CARD (Dynamic Title: COMING TO YOUR HOUSE / WE ARE ARRIVE THIS HOUSE / NOW SERVING THIS HOUSE / COMPLETED THIS HOUSE) -->
+        <!-- MAIN HOUSE STATUS CARD -->
         <section id="mainHouseCard" class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-300 transition-colors">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
@@ -119,8 +119,8 @@
                 🚐
               </div>
               <div class="min-w-0">
-                <p id="mainCardStatusTitle" class="text-[11px] uppercase font-extrabold tracking-wider text-emerald-700">COMING TO YOUR HOUSE</p>
-                <h2 id="comingHouseName" class="text-2xl font-extrabold text-emerald-600 leading-snug truncate">Waiting...</h2>
+                <p id="mainCardStatusTitle" class="text-[11px] uppercase font-extrabold tracking-wider text-emerald-700">START TRIP</p>
+                <h2 id="comingHouseName" class="text-xl sm:text-2xl font-extrabold text-emerald-600 leading-snug">We will Start In Your House</h2>
                 <p id="comingHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">—</p>
               </div>
             </div>
@@ -145,7 +145,7 @@
           </div>
         </section>
 
-        <!-- SEPARATE CURRENT HOUSE CARD & NEXT HOUSE CARD -->
+        <!-- CURRENT & NEXT HOUSE CARDS -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <section class="bg-white rounded-3xl p-4 shadow-sm border border-lime-300">
             <div class="flex items-center justify-between mb-1.5">
@@ -153,7 +153,7 @@
               <span id="currentHouseBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-lime-100 text-lime-800">CURRENT</span>
             </div>
             <h3 id="currentHouseTitle" class="text-lg font-extrabold text-slate-900 truncate">—</h3>
-            <p id="currentHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">Waiting for route</p>
+            <p id="currentHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">—</p>
           </section>
 
           <section class="bg-white rounded-3xl p-4 shadow-sm border border-blue-300">
@@ -181,10 +181,8 @@
         </section>
       </div>
 
-      <!-- ================= TAB 2: HOUSES (Separate Pending & Completed Cards) ================= -->
+      <!-- TAB 2: HOUSES (Separate Pending & Completed Cards) -->
       <div id="pub-tab-houses" class="hidden space-y-3.5">
-
-        <!-- SEPARATE PENDING HOUSES CARD -->
         <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/90">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
@@ -198,7 +196,6 @@
           </div>
         </section>
 
-        <!-- SEPARATE COMPLETED HOUSES CARD -->
         <section class="bg-white rounded-3xl p-4 shadow-sm border border-purple-200">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
@@ -212,7 +209,6 @@
           </div>
         </section>
 
-        <!-- FULL ROUTE HOUSES STATUS CARD -->
         <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-3">
             <h3 class="font-extrabold text-sm text-slate-800">📋 All Houses in Selected Plan</h3>
@@ -224,7 +220,7 @@
         </section>
       </div>
 
-      <!-- ================= TAB 3: LIVE MAP ================= -->
+      <!-- TAB 3: LIVE MAP -->
       <div id="pub-tab-map" class="hidden space-y-3.5">
         <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-100 flex justify-between items-center">
@@ -235,7 +231,7 @@
         </section>
       </div>
 
-      <!-- ================= TAB 4: NOTIFICATIONS ================= -->
+      <!-- TAB 4: NOTIFICATIONS -->
       <div id="pub-tab-notices" class="hidden space-y-3.5">
         <section class="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-3xl p-4 shadow-sm border border-indigo-200">
           <div class="flex items-center gap-2 mb-1.5">
@@ -284,8 +280,6 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const DEFAULT_PLAN = 'NAN SINAH KAN RA CANG';
-
     let currentTripState = null;
     let allDbStops = [];
     let selectedPlanTitle = null;
@@ -319,24 +313,31 @@
       const note = stop.note || '';
       const match = note.match(/^\[PLAN:(.*?)\]\s*(.*)$/s);
       if (match) {
-        return { planTitle: match[1].trim() || DEFAULT_PLAN, cleanNote: match[2] || '' };
+        return { planTitle: match[1].trim() || 'Default Plan', cleanNote: match[2] || '' };
       }
-      return { planTitle: DEFAULT_PLAN, cleanNote: note };
+      return { planTitle: 'Default Plan', cleanNote: note };
     }
 
     function parseStateStatus(rawStatus) {
-      if (!rawStatus) return { phase: 'before_leaving', idx: 0, tripTitle: DEFAULT_PLAN };
-      const [mainPart, titlePart] = rawStatus.split('|');
-      const tripTitle = titlePart && titlePart.trim() ? titlePart.trim() : DEFAULT_PLAN;
+      if (!rawStatus) return { phase: 'before_leaving', idx: 0, tripTitle: '', deletedSet: new Set() };
+      const parts = rawStatus.split('|');
+      const mainPart = parts[0] || 'before_leaving:0';
+      const tripTitle = (parts[1] || '').trim();
+      let deletedSet = new Set();
+      if (parts[2] && parts[2].startsWith('DEL:')) {
+        const list = parts[2].slice(4).split(',').map(s => decodeURIComponent(s.trim())).filter(Boolean);
+        deletedSet = new Set(list);
+      }
       if (mainPart.includes(':')) {
         const [p, i] = mainPart.split(':');
-        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0), tripTitle };
+        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0), tripTitle, deletedSet };
       }
-      return { phase: mainPart || 'before_leaving', idx: 0, tripTitle };
+      return { phase: mainPart || 'before_leaving', idx: 0, tripTitle, deletedSet };
     }
 
     function getMainCardTitleByPhase(phase, isViewingLivePlan) {
       if (!isViewingLivePlan) return 'COMING TO YOUR HOUSE';
+      if (phase === 'before_leaving') return 'START TRIP';
       if (phase === 'arrived') return 'WE ARE ARRIVE THIS HOUSE';
       if (phase === 'serving') return 'NOW SERVING THIS HOUSE';
       if (phase === 'done' || phase === 'end_trip') return 'COMPLETED THIS HOUSE';
@@ -377,9 +378,15 @@
       renderAll();
     }
 
-    function getAllAvailablePlans(activeDriverPlan) {
-      const set = new Set([activeDriverPlan]);
-      allDbStops.forEach(s => set.add(extractStopPlan(s).planTitle));
+    function getAllAvailablePlans(activeDriverPlan, deletedSet) {
+      const set = new Set();
+      allDbStops.forEach(s => {
+        const t = extractStopPlan(s).planTitle;
+        if (t && !deletedSet.has(t)) set.add(t);
+      });
+      if (activeDriverPlan && !deletedSet.has(activeDriverPlan)) {
+        set.add(activeDriverPlan);
+      }
       return Array.from(set);
     }
 
@@ -423,37 +430,49 @@
     }
 
     function renderAll() {
-      const { phase, idx, tripTitle: livePlanTitle } = parseStateStatus(currentTripState?.status);
-      const availablePlans = getAllAvailablePlans(livePlanTitle);
+      const { phase, idx, tripTitle: rawLivePlan, deletedSet } = parseStateStatus(currentTripState?.status);
+      const livePlanTitle = (rawLivePlan && !deletedSet.has(rawLivePlan)) ? rawLivePlan : '';
+      const availablePlans = getAllAvailablePlans(livePlanTitle, deletedSet);
 
       if (!selectedPlanTitle || !availablePlans.includes(selectedPlanTitle)) {
-        selectedPlanTitle = livePlanTitle;
+        selectedPlanTitle = livePlanTitle || availablePlans[0] || '';
       }
 
-      const isViewingLivePlan = selectedPlanTitle === livePlanTitle;
-      const planStops = allDbStops.filter(s => extractStopPlan(s).planTitle === selectedPlanTitle);
+      const isViewingLivePlan = Boolean(selectedPlanTitle && selectedPlanTitle === livePlanTitle);
+      const isBeforeLeaving = isViewingLivePlan && phase === 'before_leaving';
+      const planStops = selectedPlanTitle
+        ? allDbStops.filter(s => extractStopPlan(s).planTitle === selectedPlanTitle)
+        : [];
       const eta = isViewingLivePlan ? (currentTripState?.eta_minutes ?? 0) : 0;
       const dist = isViewingLivePlan ? (currentTripState?.distance_miles ?? 0) : 0;
 
       const displayIdx = isViewingLivePlan ? idx : 0;
+      const firstHouse = planStops[0] || null;
       const activeHouse = planStops[displayIdx] || null;
       const nextHouse = planStops[displayIdx + 1] || null;
 
       const chipsEl = document.getElementById('customerPlanChips');
-      chipsEl.innerHTML = availablePlans.map(title => {
-        const isSelected = title === selectedPlanTitle;
-        const isLive = title === livePlanTitle;
-        const escaped = title.replace(/'/g, "\\'");
-        return `
-          <button onclick="selectCustomerPlan('${escaped}')" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold border shrink-0 flex items-center gap-1.5 transition ${isSelected ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200'}">
-            <span>${title}</span>
-            ${isLive ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${isSelected ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-100 text-emerald-800'}">LIVE</span>` : ''}
-          </button>
-        `;
-      }).join('');
+      if (!availablePlans.length) {
+        chipsEl.innerHTML = `<span class="text-xs text-slate-400">No active trip plans right now.</span>`;
+      } else {
+        chipsEl.innerHTML = availablePlans.map(title => {
+          const isSelected = title === selectedPlanTitle;
+          const isLive = title === livePlanTitle;
+          const escaped = title.replace(/'/g, "\\'");
+          return `
+            <button onclick="selectCustomerPlan('${escaped}')" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold border shrink-0 flex items-center gap-1.5 transition ${isSelected ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+              <span>${title}</span>
+              ${isLive ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${isSelected ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-100 text-emerald-800'}">LIVE</span>` : ''}
+            </button>
+          `;
+        }).join('');
+      }
 
       const liveTag = document.getElementById('viewingLiveTag');
-      if (isViewingLivePlan) {
+      if (!selectedPlanTitle) {
+        liveTag.textContent = 'No Active Plan';
+        liveTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+      } else if (isViewingLivePlan) {
         liveTag.textContent = '● Live Active Plan';
         liveTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
       } else {
@@ -461,21 +480,36 @@
         liveTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700';
       }
 
-      document.getElementById('publicTripTitle').textContent = selectedPlanTitle;
+      document.getElementById('publicTripTitle').textContent = selectedPlanTitle || 'No Active Trip Plan';
       document.getElementById('selectedPlanCount').textContent = `${planStops.length} stop${planStops.length === 1 ? '' : 's'}`;
 
-      // Dynamic Main Card Title (above House Name)
       const mainCardTitle = getMainCardTitleByPhase(phase, isViewingLivePlan);
       const statusTitleEl = document.getElementById('mainCardStatusTitle');
       const houseNameEl = document.getElementById('comingHouseName');
+      const houseAddrEl = document.getElementById('comingHouseAddr');
       const mainCardEl = document.getElementById('mainHouseCard');
       const mainIconEl = document.getElementById('mainHouseIcon');
 
       statusTitleEl.textContent = mainCardTitle;
-      houseNameEl.textContent = activeHouse ? activeHouse.house_name : 'No houses in plan';
-      document.getElementById('comingHouseAddr').textContent = activeHouse ? activeHouse.address : '—';
 
-      if (isViewingLivePlan && phase === 'arrived') {
+      if (!selectedPlanTitle) {
+        houseNameEl.textContent = 'No active trip plan';
+        houseAddrEl.textContent = '—';
+      } else if (isBeforeLeaving) {
+        houseNameEl.textContent = 'We will Start In Your House';
+        houseAddrEl.textContent = '—';
+      } else {
+        houseNameEl.textContent = activeHouse ? activeHouse.house_name : 'No houses in plan';
+        houseAddrEl.textContent = activeHouse ? activeHouse.address : '—';
+      }
+
+      if (isBeforeLeaving) {
+        statusTitleEl.className = 'text-[11px] uppercase font-extrabold tracking-wider text-amber-700';
+        houseNameEl.className = 'text-xl sm:text-2xl font-extrabold text-amber-700 leading-snug';
+        mainCardEl.className = 'bg-white rounded-3xl p-4 shadow-sm border-2 border-amber-300 transition-colors';
+        mainIconEl.className = 'w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0';
+        mainIconEl.textContent = '🚦';
+      } else if (isViewingLivePlan && phase === 'arrived') {
         statusTitleEl.className = 'text-[11px] uppercase font-extrabold tracking-wider text-amber-700';
         houseNameEl.className = 'text-2xl font-extrabold text-amber-600 leading-snug truncate';
         mainCardEl.className = 'bg-white rounded-3xl p-4 shadow-sm border-2 border-amber-300 transition-colors';
@@ -501,14 +535,22 @@
         mainIconEl.textContent = '🚐';
       }
 
-      document.getElementById('etaText').textContent = isViewingLivePlan ? `${eta} min` : '-- min';
-      document.getElementById('distText').textContent = isViewingLivePlan ? `${dist} mi` : '-- mi';
+      document.getElementById('etaText').textContent = (isViewingLivePlan && !isBeforeLeaving) ? `${eta} min` : '-- min';
+      document.getElementById('distText').textContent = (isViewingLivePlan && !isBeforeLeaving) ? `${dist} mi` : '-- mi';
       if (currentTripState?.updated_at) {
         document.getElementById('lastUpdated').textContent = new Date(currentTripState.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
 
-      document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'None';
-      document.getElementById('currentHouseAddr').textContent = activeHouse ? activeHouse.address : 'No house scheduled';
+      if (isBeforeLeaving) {
+        document.getElementById('currentHouseTitle').textContent = 'We will Start In Your House';
+        document.getElementById('currentHouseAddr').textContent = '—';
+      } else {
+        document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'None';
+        document.getElementById('currentHouseAddr').textContent = activeHouse ? activeHouse.address : 'No house scheduled';
+      }
+      document.getElementById('nextHouseTitle').textContent = nextHouse ? nextHouse.house_name : 'None';
+      document.getElementById('nextHouseAddr').textContent = nextHouse ? nextHouse.address : 'No additional stops after this';
+
       const curBadge = document.getElementById('currentHouseBadge');
       if (!isViewingLivePlan) {
         curBadge.textContent = 'FIRST STOP';
@@ -526,12 +568,9 @@
         curBadge.textContent = 'COMPLETED';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800';
       } else {
-        curBadge.textContent = 'CURRENT';
-        curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-lime-100 text-lime-800';
+        curBadge.textContent = 'START TRIP';
+        curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
       }
-
-      document.getElementById('nextHouseTitle').textContent = nextHouse ? nextHouse.house_name : 'None';
-      document.getElementById('nextHouseAddr').textContent = nextHouse ? nextHouse.address : 'No additional stops after this';
 
       const reminderCard = document.getElementById('tripReminderCard');
       const reminderIcon = document.getElementById('tripReminderIcon');
@@ -540,7 +579,16 @@
       const stagePill = document.getElementById('tripStagePill');
       const badge = document.getElementById('liveBadge');
 
-      if (!isViewingLivePlan) {
+      if (!selectedPlanTitle) {
+        reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-slate-100 border-slate-200 text-slate-800 transition-colors';
+        reminderIcon.textContent = '⏸️';
+        reminderTitle.textContent = 'No Active Trip Plan';
+        reminderDesc.textContent = 'Waiting for driver to create or start a trip plan.';
+        stagePill.textContent = 'IDLE';
+        stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800 shrink-0';
+        badge.textContent = 'IDLE';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-300 text-slate-900 shrink-0';
+      } else if (!isViewingLivePlan) {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-blue-50 border-blue-200 text-blue-950 transition-colors';
         reminderIcon.textContent = '📋';
         reminderTitle.textContent = `Viewing Saved Plan: ${selectedPlanTitle}`;
@@ -572,10 +620,10 @@
       } else {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors';
         reminderIcon.textContent = '🚦';
-        reminderTitle.textContent = 'Start Trip — Preparing to Leave';
-        reminderDesc.textContent = activeHouse
-          ? `Starting at ${activeHouse.house_name}${nextHouse ? ` • First stop after leaving: ${nextHouse.house_name}` : ''}`
-          : 'Driver is preparing to start the trip.';
+        reminderTitle.textContent = 'We will Start In Your House';
+        reminderDesc.textContent = firstHouse
+          ? `We will Start In Your House — ${firstHouse.house_name}`
+          : 'We will Start In Your House';
         stagePill.textContent = 'START TRIP';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950 shrink-0';
         badge.textContent = 'START TRIP';
@@ -596,47 +644,40 @@
           i < idx ||
           (i === idx && phase === 'done')
         );
-        if (isCompleted) {
-          completedItems.push({ stop, i });
-        } else {
-          pendingItems.push({ stop, i });
-        }
+        if (isCompleted) completedItems.push({ stop, i });
+        else pendingItems.push({ stop, i });
       });
 
       document.getElementById('pendingCountBadge').textContent = pendingItems.length;
       const pendingContainer = document.getElementById('pendingHousesList');
-      if (!pendingItems.length) {
-        pendingContainer.innerHTML = '<p class="text-xs text-slate-400">No pending houses remaining.</p>';
-      } else {
-        pendingContainer.innerHTML = pendingItems.map(({ stop, i }) => {
-          const b = getRowBadge(i, phase, idx, eta, isViewingLivePlan);
-          return `
-            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">${i + 1}. ${stop.house_name}</p>
-                <p class="text-[11px] text-slate-500 truncate">${stop.address}</p>
+      pendingContainer.innerHTML = pendingItems.length
+        ? pendingItems.map(({ stop, i }) => {
+            const b = getRowBadge(i, phase, idx, eta, isViewingLivePlan);
+            return `
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">${i + 1}. ${stop.house_name}</p>
+                  <p class="text-[11px] text-slate-500 truncate">${stop.address}</p>
+                </div>
+                <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${b.badgeCls} shrink-0">${b.label}</span>
               </div>
-              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${b.badgeCls} shrink-0">${b.label}</span>
-            </div>
-          `;
-        }).join('');
-      }
+            `;
+          }).join('')
+        : '<p class="text-xs text-slate-400">No pending houses remaining.</p>';
 
       document.getElementById('completedCountBadge').textContent = completedItems.length;
       const completedContainer = document.getElementById('completedHousesList');
-      if (!completedItems.length) {
-        completedContainer.innerHTML = '<p class="text-xs text-slate-400">No completed houses yet.</p>';
-      } else {
-        completedContainer.innerHTML = completedItems.map(({ stop, i }) => `
-          <div class="p-3 rounded-2xl bg-purple-50/70 border border-purple-200 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="font-extrabold text-xs sm:text-sm text-purple-950 truncate">${i + 1}. ${stop.house_name}</p>
-              <p class="text-[11px] text-purple-700/80 truncate">${stop.address}</p>
+      completedContainer.innerHTML = completedItems.length
+        ? completedItems.map(({ stop, i }) => `
+            <div class="p-3 rounded-2xl bg-purple-50/70 border border-purple-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-extrabold text-xs sm:text-sm text-purple-950 truncate">${i + 1}. ${stop.house_name}</p>
+                <p class="text-[11px] text-purple-700/80 truncate">${stop.address}</p>
+              </div>
+              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-600 text-white shrink-0">COMPLETED THIS HOUSE</span>
             </div>
-            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-600 text-white shrink-0">COMPLETED THIS HOUSE</span>
-          </div>
-        `).join('');
-      }
+          `).join('')
+        : '<p class="text-xs text-slate-400">No completed houses yet.</p>';
 
       if (map && currentTripState?.lat && currentTripState?.lng) {
         const coords = [currentTripState.lat, currentTripState.lng];
@@ -667,16 +708,16 @@
 
       const container = document.getElementById('stopsList');
       if (!planStops.length) {
-        container.innerHTML = `<p class="text-sm text-slate-400">No houses added to "${selectedPlanTitle}" yet.</p>`;
+        container.innerHTML = `<p class="text-sm text-slate-400">${selectedPlanTitle ? `No houses added to "${selectedPlanTitle}" yet.` : 'No active trip plan.'}</p>`;
         return;
       }
 
       container.innerHTML = planStops.map((stop, i) => {
         const b = getRowBadge(i, phase, idx, eta, isViewingLivePlan);
         const { cleanNote } = extractStopPlan(stop);
-        const nameColor = (isViewingLivePlan && i === idx) ? 'text-emerald-700' : 'text-slate-900';
+        const nameColor = (isViewingLivePlan && !isBeforeLeaving && i === idx) ? 'text-emerald-700' : 'text-slate-900';
         return `
-          <div class="p-3.5 rounded-2xl bg-white border ${(isViewingLivePlan && i === idx) ? 'border-emerald-400 bg-emerald-50/20' : 'border-slate-200'} flex items-center justify-between gap-2.5">
+          <div class="p-3.5 rounded-2xl bg-white border ${(isViewingLivePlan && !isBeforeLeaving && i === idx) ? 'border-emerald-400 bg-emerald-50/20' : 'border-slate-200'} flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-3.5 h-3.5 rounded-full ${b.dotCls} shrink-0"></span>
               <div class="min-w-0">
