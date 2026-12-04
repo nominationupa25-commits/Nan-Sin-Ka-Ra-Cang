@@ -111,15 +111,15 @@
           </p>
         </section>
 
-        <!-- COMING TO YOUR HOUSE CARD (House Name in Green Color) -->
-        <section class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-300">
+        <!-- MAIN HOUSE STATUS CARD (Dynamic Title: COMING TO YOUR HOUSE / WE ARE ARRIVE THIS HOUSE / NOW SERVING THIS HOUSE / COMPLETED THIS HOUSE) -->
+        <section id="mainHouseCard" class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-300 transition-colors">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
+              <div id="mainHouseIcon" class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
                 🚐
               </div>
               <div class="min-w-0">
-                <p class="text-[11px] uppercase font-extrabold tracking-wider text-emerald-700">Coming To Your House</p>
+                <p id="mainCardStatusTitle" class="text-[11px] uppercase font-extrabold tracking-wider text-emerald-700">COMING TO YOUR HOUSE</p>
                 <h2 id="comingHouseName" class="text-2xl font-extrabold text-emerald-600 leading-snug truncate">Waiting...</h2>
                 <p id="comingHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">—</p>
               </div>
@@ -280,7 +280,7 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co/';
+    const SUPABASE_URL = 'https://gmybusexahbqihasmkts.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_c_oglJsFpsAG_ypgzCVjaw_OAtrGQUj';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -335,6 +335,14 @@
       return { phase: mainPart || 'before_leaving', idx: 0, tripTitle };
     }
 
+    function getMainCardTitleByPhase(phase, isViewingLivePlan) {
+      if (!isViewingLivePlan) return 'COMING TO YOUR HOUSE';
+      if (phase === 'arrived') return 'WE ARE ARRIVE THIS HOUSE';
+      if (phase === 'serving') return 'NOW SERVING THIS HOUSE';
+      if (phase === 'done' || phase === 'end_trip') return 'COMPLETED THIS HOUSE';
+      return 'COMING TO YOUR HOUSE';
+    }
+
     function initMapIfNeeded() {
       if (!map) {
         map = L.map('map', { zoomControl: false }).setView([35.2271, -80.8431], 13);
@@ -379,13 +387,14 @@
       if (!isViewingLivePlan) {
         return { label: 'PLANNED STOP', badgeCls: 'bg-slate-100 text-slate-700', dotCls: 'bg-blue-500', pinColor: '#3b82f6' };
       }
-      if (phase === 'end_trip') return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
-      if (index < activeIdx) return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
+      if (phase === 'end_trip') return { label: 'COMPLETED THIS HOUSE', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
+      if (index < activeIdx) return { label: 'COMPLETED THIS HOUSE', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
       if (index === activeIdx) {
         if (phase === 'before_leaving') return { label: 'CURRENT', badgeCls: 'bg-lime-500 text-white', dotCls: 'bg-lime-500', pinColor: '#84cc16' };
-        if (phase === 'coming')         return { label: activeIdx > 1 ? `CURRENT / COMING (${eta}m)` : `COMING (${eta}m)`, badgeCls: 'bg-emerald-600 text-white', dotCls: 'bg-emerald-600', pinColor: '#16a34a' };
-        if (phase === 'arrived')        return { label: 'ARRIVED', badgeCls: 'bg-amber-500 text-white', dotCls: 'bg-amber-500', pinColor: '#f59e0b' };
-        if (phase === 'done')           return { label: 'COMPLETED NOW', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
+        if (phase === 'coming')         return { label: activeIdx > 1 ? `COMING TO YOUR HOUSE (${eta}m)` : `COMING (${eta}m)`, badgeCls: 'bg-emerald-600 text-white', dotCls: 'bg-emerald-600', pinColor: '#16a34a' };
+        if (phase === 'arrived')        return { label: 'WE ARE ARRIVE THIS HOUSE', badgeCls: 'bg-amber-500 text-white', dotCls: 'bg-amber-500', pinColor: '#f59e0b' };
+        if (phase === 'serving')        return { label: 'NOW SERVING THIS HOUSE', badgeCls: 'bg-sky-600 text-white', dotCls: 'bg-sky-600', pinColor: '#0284c7' };
+        if (phase === 'done')           return { label: 'COMPLETED THIS HOUSE', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
       }
       if (index === activeIdx + 1) return { label: 'NEXT', badgeCls: 'bg-blue-600 text-white', dotCls: 'bg-blue-600', pinColor: '#2563eb' };
       return { label: 'PENDING', badgeCls: 'bg-slate-100 text-slate-600', dotCls: 'bg-slate-400', pinColor: '#94a3b8' };
@@ -455,8 +464,43 @@
       document.getElementById('publicTripTitle').textContent = selectedPlanTitle;
       document.getElementById('selectedPlanCount').textContent = `${planStops.length} stop${planStops.length === 1 ? '' : 's'}`;
 
-      document.getElementById('comingHouseName').textContent = activeHouse ? activeHouse.house_name : 'No houses in plan';
+      // Dynamic Main Card Title (above House Name)
+      const mainCardTitle = getMainCardTitleByPhase(phase, isViewingLivePlan);
+      const statusTitleEl = document.getElementById('mainCardStatusTitle');
+      const houseNameEl = document.getElementById('comingHouseName');
+      const mainCardEl = document.getElementById('mainHouseCard');
+      const mainIconEl = document.getElementById('mainHouseIcon');
+
+      statusTitleEl.textContent = mainCardTitle;
+      houseNameEl.textContent = activeHouse ? activeHouse.house_name : 'No houses in plan';
       document.getElementById('comingHouseAddr').textContent = activeHouse ? activeHouse.address : '—';
+
+      if (isViewingLivePlan && phase === 'arrived') {
+        statusTitleEl.className = 'text-[11px] uppercase font-extrabold tracking-wider text-amber-700';
+        houseNameEl.className = 'text-2xl font-extrabold text-amber-600 leading-snug truncate';
+        mainCardEl.className = 'bg-white rounded-3xl p-4 shadow-sm border-2 border-amber-300 transition-colors';
+        mainIconEl.className = 'w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0';
+        mainIconEl.textContent = '🏠';
+      } else if (isViewingLivePlan && phase === 'serving') {
+        statusTitleEl.className = 'text-[11px] uppercase font-extrabold tracking-wider text-sky-700';
+        houseNameEl.className = 'text-2xl font-extrabold text-sky-600 leading-snug truncate';
+        mainCardEl.className = 'bg-white rounded-3xl p-4 shadow-sm border-2 border-sky-300 transition-colors';
+        mainIconEl.className = 'w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl shrink-0';
+        mainIconEl.textContent = '🛎️';
+      } else if (isViewingLivePlan && (phase === 'done' || phase === 'end_trip')) {
+        statusTitleEl.className = 'text-[11px] uppercase font-extrabold tracking-wider text-purple-700';
+        houseNameEl.className = 'text-2xl font-extrabold text-purple-600 leading-snug truncate';
+        mainCardEl.className = 'bg-white rounded-3xl p-4 shadow-sm border-2 border-purple-300 transition-colors';
+        mainIconEl.className = 'w-11 h-11 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-2xl shrink-0';
+        mainIconEl.textContent = '✓';
+      } else {
+        statusTitleEl.className = 'text-[11px] uppercase font-extrabold tracking-wider text-emerald-700';
+        houseNameEl.className = 'text-2xl font-extrabold text-emerald-600 leading-snug truncate';
+        mainCardEl.className = 'bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-300 transition-colors';
+        mainIconEl.className = 'w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0';
+        mainIconEl.textContent = '🚐';
+      }
+
       document.getElementById('etaText').textContent = isViewingLivePlan ? `${eta} min` : '-- min';
       document.getElementById('distText').textContent = isViewingLivePlan ? `${dist} mi` : '-- mi';
       if (currentTripState?.updated_at) {
@@ -475,8 +519,11 @@
       } else if (phase === 'arrived') {
         curBadge.textContent = 'ARRIVED';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      } else if (phase === 'serving') {
+        curBadge.textContent = 'SERVING';
+        curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800';
       } else if (phase === 'done' || phase === 'end_trip') {
-        curBadge.textContent = 'COMPLETED NOW';
+        curBadge.textContent = 'COMPLETED';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800';
       } else {
         curBadge.textContent = 'CURRENT';
@@ -511,16 +558,16 @@
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-purple-200 text-purple-950 shrink-0';
         badge.textContent = 'END TRIP';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-purple-600 text-white shrink-0';
-      } else if (phase === 'coming' || phase === 'arrived' || phase === 'done') {
+      } else if (phase === 'coming' || phase === 'arrived' || phase === 'serving' || phase === 'done') {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-emerald-50 border-emerald-400 text-emerald-950 transition-colors';
         reminderIcon.textContent = '🚐';
         reminderTitle.textContent = 'During Trip — Driver On Route';
         reminderDesc.textContent = activeHouse
-          ? `Currently serving ${activeHouse.house_name}${nextHouse ? ` • Next: ${nextHouse.house_name}` : ''}`
+          ? `${mainCardTitle}: ${activeHouse.house_name}${nextHouse ? ` • Next: ${nextHouse.house_name}` : ''}`
           : 'Driver is actively on the route.';
         stagePill.textContent = 'DURING TRIP';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-950 shrink-0';
-        badge.textContent = phase === 'coming' ? `COMING (${eta}m)` : (phase === 'arrived' ? 'ARRIVED' : 'COMPLETED NOW');
+        badge.textContent = phase === 'coming' ? `COMING (${eta}m)` : (phase === 'arrived' ? 'ARRIVED' : (phase === 'serving' ? 'SERVING' : 'COMPLETED'));
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-white shrink-0';
       } else {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors';
@@ -586,7 +633,7 @@
               <p class="font-extrabold text-xs sm:text-sm text-purple-950 truncate">${i + 1}. ${stop.house_name}</p>
               <p class="text-[11px] text-purple-700/80 truncate">${stop.address}</p>
             </div>
-            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-600 text-white shrink-0">COMPLETED NOW</span>
+            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-600 text-white shrink-0">COMPLETED THIS HOUSE</span>
           </div>
         `).join('');
       }
