@@ -288,6 +288,7 @@
     let currentTripTitle = '';
     let savedPlanTitles = [];
     let deletedPlanTitles = new Set();
+    let clearedAfterTs = 0;
     let liveEta = 0;
     let driverMap = null;
     let driverMapMarker = null;
@@ -307,25 +308,33 @@
     }
 
     function parseStateStatus(rawStatus) {
-      if (!rawStatus) return { phase: 'before_leaving', idx: 0, tripTitle: '', deletedList: [] };
+      if (!rawStatus) return { phase: 'before_leaving', idx: 0, tripTitle: '', deletedList: [], clearedAfter: 0 };
       const parts = rawStatus.split('|');
       const mainPart = parts[0] || 'before_leaving:0';
       const tripTitle = (parts[1] || '').trim();
       let deletedList = [];
-      if (parts[2] && parts[2].startsWith('DEL:')) {
-        deletedList = parts[2].slice(4).split(',').map(s => decodeURIComponent(s.trim())).filter(Boolean);
+      let clearedAfter = 0;
+
+      for (let k = 2; k < parts.length; k++) {
+        const seg = parts[k] || '';
+        if (seg.startsWith('DEL:')) {
+          deletedList = seg.slice(4).split(',').map(s => decodeURIComponent(s.trim())).filter(Boolean);
+        } else if (seg.startsWith('CLR:')) {
+          clearedAfter = parseInt(seg.slice(4), 10) || 0;
+        }
       }
+
       if (mainPart.includes(':')) {
         const [p, i] = mainPart.split(':');
-        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0), tripTitle, deletedList };
+        return { phase: p || 'before_leaving', idx: Math.max(0, parseInt(i, 10) || 0), tripTitle, deletedList, clearedAfter };
       }
-      return { phase: mainPart || 'before_leaving', idx: 0, tripTitle, deletedList };
+      return { phase: mainPart || 'before_leaving', idx: 0, tripTitle, deletedList, clearedAfter };
     }
 
-    function encodeStateStatus(phase, idx, title, deletedSet) {
+    function encodeStateStatus(phase, idx, title, deletedSet, clearTs) {
       const cleanTitle = (title || '').replace(/\|/g, '-').trim();
       const encodedDel = Array.from(deletedSet || []).map(t => encodeURIComponent(t)).join(',');
-      return `${phase}:${idx}|${cleanTitle}|DEL:${encodedDel}`;
+      return `${phase}:${idx}|${cleanTitle}|DEL:${encodedDel}|CLR:${clearTs || 0}`;
     }
 
     function getDriverCardTitle() {
@@ -516,6 +525,7 @@
           currentPhase = parsed.phase;
           activeIdx = parsed.idx;
           deletedPlanTitles = new Set(parsed.deletedList);
+          clearedAfterTs = parsed.clearedAfter || 0;
           currentTripTitle = deletedPlanTitles.has(parsed.tripTitle) ? '' : parsed.tripTitle;
           if (currentTripTitle && !savedPlanTitles.includes(currentTripTitle)) {
             savedPlanTitles.push(currentTripTitle);
@@ -615,11 +625,16 @@
       );
     }
 
+    async function deleteNotificationsFromDb() {
+      await db.from('notifications').delete().gte('created_at', '1970-01-01T00:00:00Z');
+      clearedAfterTs = Date.now();
+    }
+
     async function syncStateToDb(msg) {
       renderDriverUI();
       const targetHouse = cachedStops[activeIdx];
       const payload = {
-        status: encodeStateStatus(currentPhase, activeIdx, currentTripTitle, deletedPlanTitles),
+        status: encodeStateStatus(currentPhase, activeIdx, currentTripTitle, deletedPlanTitles, clearedAfterTs),
         current_location_text: currentPhase === 'before_leaving'
           ? 'We will Start In Your House'
           : (targetHouse ? targetHouse.house_name : (currentTripTitle || 'No Active Trip Plan')),
@@ -752,34 +767,12 @@
       alert('Trip plan renamed!');
     }
 
-        async function clearAllNotifications(skipConfirm = false) {
-      if (!skipConfirm && !confirm('Remove all notification messages and clear the customer announcement?')) return;
-
-      const { error: delError } = await db
-        .from('notifications')
-        .delete()
-        .gte('id', 0);
-
-      if (delError) {
-        const { error: fallbackError } = await db
-          .from('notifications')
-          .delete()
-          .neq('message', '');
-
-        if (fallbackError) {
-          alert(`Could not delete notifications: ${fallbackError.message}. Check your Supabase DELETE policy on notifications.`);
-          return;
-        }
-      }
-
-      await db.from('trip_state').update({
-        latest_notification: '',
-        updated_at: new Date().toISOString()
-      }).eq('id', 1);
-
-      if (!skipConfirm) alert('All notification messages removed!');
+    async function clearAllNotifications() {
+      if (!confirm('Remove all notification messages and clear the customer announcement?')) return;
+      await deleteNotificationsFromDb();
+      await syncStateToDb('');
+      alert('All old notification messages cleared!');
     }
-
 
     async function deleteTripPlan(title) {
       const planStops = allDbStops.filter(s => extractStopPlan(s).planTitle === title);
@@ -793,7 +786,7 @@
       deletedPlanTitles.add(title);
       allDbStops = allDbStops.filter(s => extractStopPlan(s).planTitle !== title);
 
-      await db.from('notifications').delete().not('id', 'is', null);
+      await deleteNotificationsFromDb();
 
       if (title === currentTripTitle) {
         const remaining = getAllPlanTitles();
@@ -801,12 +794,9 @@
         activeIdx = 0;
         currentPhase = 'before_leaving';
         liveEta = 0;
-        await loadDriverStops();
-        await syncStateToDb('');
-      } else {
-        await loadDriverStops();
-        await syncStateToDb('');
       }
+      await loadDriverStops();
+      await syncStateToDb('');
     }
 
     async function sendAnnouncement(inputId) {
@@ -914,7 +904,7 @@
       for (const s of cachedStops) {
         await db.from('stops').delete().eq('id', s.id);
       }
-      await db.from('notifications').delete().not('id', 'is', null);
+      await deleteNotificationsFromDb();
       currentPhase = 'before_leaving';
       activeIdx = 0;
       liveEta = 0;
