@@ -698,9 +698,9 @@
       checkAuth();
     });
 
-    async function recalculateOsrmAndSync(lat, lng, force = false) {
+        async function recalculateOsrmAndSync(lat, lng, force = false) {
       const now = Date.now();
-      if (!force && now - lastOsrmCallTime < 15000) {
+      if (!force && now - lastOsrmCallTime < 10000) {
         await db.from('trip_state').update({ lat, lng, updated_at: new Date().toISOString() }).eq('id', 1);
         return;
       }
@@ -710,14 +710,24 @@
       let eta_minutes = 0;
       let distance_miles = 0.0;
 
-      if (targetHouse && targetHouse.lat && targetHouse.lng) {
+      const validTarget =
+        targetHouse &&
+        Number(targetHouse.lat) > 24 &&
+        Number(targetHouse.lat) < 50 &&
+        Number(targetHouse.lng) < -66 &&
+        Number(targetHouse.lng) > -125;
+
+      if (validTarget) {
         try {
           const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${lng},${lat};${targetHouse.lng},${targetHouse.lat}?overview=false`;
           const res = await fetch(osrmUrl);
           const data = await res.json();
           if (data.routes && data.routes[0]) {
-            eta_minutes = Math.max(1, Math.round(data.routes[0].duration / 60));
-            distance_miles = Number((data.routes[0].distance * 0.000621371).toFixed(1));
+            const miles = Number((data.routes[0].distance * 0.000621371).toFixed(1));
+            if (miles <= 100) {
+              eta_minutes = Math.max(1, Math.round(data.routes[0].duration / 60));
+              distance_miles = miles;
+            }
           }
         } catch (err) {}
       }
@@ -743,6 +753,7 @@
         updated_at: new Date().toISOString()
       }).eq('id', 1);
     }
+
 
     function startGpsTracking() {
       if (!('geolocation' in navigator)) return;
