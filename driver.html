@@ -1067,10 +1067,17 @@
 
     checkAuth();
     
-async function geocodeAddress(address) {
+    async function geocodeAddress(address) {
       const candidates = [
         address.trim(),
-        address.replace(/\bLane\b/gi, 'Ln').replace(/\bRoad\b/gi, 'Rd').replace(/\bDrive\b/gi, 'Dr').trim()
+        address
+          .replace(/\bLane\b/gi, 'Ln')
+          .replace(/\bRoad\b/gi, 'Rd')
+          .replace(/\bDrive\b/gi, 'Dr')
+          .replace(/\bStreet\b/gi, 'St')
+          .replace(/\bAvenue\b/gi, 'Ave')
+          .replace(/\bBoulevard\b/gi, 'Blvd')
+          .trim()
       ];
 
       for (const q of [...new Set(candidates)]) {
@@ -1083,8 +1090,20 @@ async function geocodeAddress(address) {
           }
         } catch (e) {}
       }
+
+      const manual = prompt(
+        `Could not auto-find GPS pin for:\n"${address}"\n\nPaste "lat, lng" from Google Maps (e.g. 35.2271, -80.8431) or leave blank to skip:`
+      );
+      if (manual && manual.includes(',')) {
+        const [latStr, lngStr] = manual.split(',');
+        const lat = parseFloat(latStr.trim());
+        const lng = parseFloat(lngStr.trim());
+        if (!isNaN(lat) && !isNaN(lng)) return { lat, lng };
+      }
+
       return { lat: null, lng: null };
     }
+
 
   </script>
 </body>
