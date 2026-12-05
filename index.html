@@ -44,7 +44,7 @@
 
       <div class="space-y-3.5">
         <a href="driver.html" class="w-full bg-[#0b4bb3] active:bg-[#083a8c] text-white font-extrabold py-3.5 px-4 rounded-xl text-sm tracking-wide flex items-center justify-center gap-2 shadow-sm transition">
-          <span>🚗</span>
+          <span>🚐 🚗</span>
           <span>DRIVER</span>
         </a>
 
@@ -96,12 +96,12 @@
             <div class="flex items-center gap-2.5">
               <span id="tripReminderIcon" class="text-2xl">🚦</span>
               <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider opacity-75">Zaanvah ning hngalhfianter Nak</p>
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-red-900 opacity-85">Zaanvah ning hngalhfianter Nak</p>
                 <h2 id="tripReminderTitle" class="text-base font-extrabold leading-tight">Start Trip</h2>
               </div>
             </div>
             <span id="tripStagePill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950 shrink-0">
-              START TRIP
+             startTrip
             </span>
           </div>
           <p id="tripReminderDesc" class="text-xs font-semibold mt-2 opacity-90 leading-snug">
@@ -166,7 +166,7 @@
           <div class="flex items-center justify-between mb-1.5">
             <div class="flex items-center gap-2">
               <span class="text-lg">📢</span>
-              <h3 class="font-extrabold text-xs uppercase tracking-wider text-indigo-900">Mipi Sin Thawngthanhnak</h3>
+              <h3 class="font-extrabold text-xs uppercase tracking-wider text-indigo-900">Mipi Thawngthanhnak</h3>
             </div>
             <span class="text-[11px] font-bold text-indigo-600">● Zoh cang ...</span>
           </div>
@@ -263,9 +263,9 @@
           <div>
             <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Tial Cia Mi Hi Hmek In Kuat Khah Si </p>
             <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              <button type="button" onclick="fillQuickSms('Coming out now!')" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shrink-0">👋 Coming out now!</button>
-              <button type="button" onclick="fillQuickSms('Please wait 2 minutes.')" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0">⏳ Wait 2 mins</button>
-              <button type="button" onclick="fillQuickSms('No pickup needed today, thank you.')" class="px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold shrink-0">🚫 Skip today</button>
+              <button type="button" onclick="fillQuickSms('Coming out now!')" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shrink-0">Kan nih Inn ah kan um thiam lai rian kan tuan i!</button>
+              <button type="button" onclick="fillQuickSms('Please wait 2 minutes.')" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0">Zaanvak kho mi mimung zeizat dah nan si?</button>
+              <button type="button" onclick="fillQuickSms('No pickup needed today, thank you.')" class="px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold shrink-0"> Tu zaan kan Inn lei nan vak chih lai maw?</button>
             </div>
           </div>
 
@@ -593,7 +593,7 @@
         liveTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700';
       }
 
-      document.getElementById('publicTripTitle').textContent = selectedPlanTitle || 'No Active Trip Plan';
+      document.getElementById('publicTripTitle').textContent = selectedPlanTitle || 'Inn Timhtuah mi kan chia rih lo';
       document.getElementById('selectedPlanCount').textContent = `${planStops.length} stop${planStops.length === 1 ? '' : 's'}`;
 
       const mainCardTitle = getMainCardTitleByPhase(phase, isViewingLivePlan);
@@ -606,11 +606,11 @@
       statusTitleEl.textContent = mainCardTitle;
 
       if (!selectedPlanTitle) {
-        houseNameEl.textContent = 'No active PPPPPP oooooo trip plan';
-        houseAddrEl.textContent = '—';
+        houseNameEl.textContent = 'Chrisrmas Zaanvak dingmi poahcu';
+        houseAddrEl.textContent = 'Biakinn ah nazo 4:00pam ah kan i tong hna lai';
       } else if (isBeforeLeaving) {
         houseNameEl.textContent = secondHouse
-          ? `${secondHouse.house_name}: Nan mah Inn in kan thawk lai.`
+          ?`🏠${secondHouse.house_name}:-  Nan mah Inn in kan thawk lai.`
           : 'Nan mah Inn in kan thawk lai. ';
         houseAddrEl.textContent = secondHouse ? secondHouse.address : '—';
       } else {
@@ -619,10 +619,10 @@
       }
 
       if (isBeforeLeaving) {
-        statusTitleEl.className = 'text-[11px] uppercase font-extrabold tracking-wider text-amber-700';
-        houseNameEl.className = 'text-xl sm:text-2xl font-extrabold text-amber-700 leading-snug';
-        mainCardEl.className = 'bg-white rounded-3xl p-4 shadow-sm border-2 border-amber-300 transition-colors';
-        mainIconEl.className = 'w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0';
+        statusTitleEl.className = 'text-[16px] uppercase font-extrabold tracking-wider text-blue-600';
+        houseNameEl.className = 'text-xl sm:text-xl font-extrabold text-amber-700 leading-snug';
+        mainCardEl.className = 'bg-white rounded-3xl p-4 shadow-sm border-2 border-amber-400 transition-colors';
+        mainIconEl.className = 'w-11 h-11 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center text-2xl shrink-0';
         mainIconEl.textContent = '🚦';
       } else if (isViewingLivePlan && phase === 'arrived') {
         statusTitleEl.className = 'text-[11px] uppercase font-extrabold tracking-wider text-amber-700';
@@ -635,7 +635,7 @@
         houseNameEl.className = 'text-2xl font-extrabold text-sky-600 leading-snug truncate';
         mainCardEl.className = 'bg-white rounded-3xl p-4 shadow-sm border-2 border-sky-300 transition-colors';
         mainIconEl.className = 'w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl shrink-0';
-        mainIconEl.textContent = '🛎️';
+        mainIconEl.textContent = '🎶';
       } else if (isViewingLivePlan && (phase === 'done' || phase === 'end_trip')) {
         statusTitleEl.className = 'text-[11px] uppercase font-extrabold tracking-wider text-purple-700';
         houseNameEl.className = 'text-2xl font-extrabold text-purple-600 leading-snug truncate';
@@ -657,13 +657,13 @@
       }
 
       if (isBeforeLeaving) {
-        document.getElementById('currentHouseTitle').textContent = firstHouse ? firstHouse.house_name : 'None';
+        document.getElementById('currentHouseTitle').textContent = firstHouse ? firstHouse.house_name : 'Inn um lo';
         document.getElementById('currentHouseAddr').textContent = firstHouse ? firstHouse.address : 'Kal nak ding Inn kan tial rih lo';
       } else {
-        document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'None';
+        document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'Inn um lo';
         document.getElementById('currentHouseAddr').textContent = activeHouse ? activeHouse.address : 'Kal nak ding Inn kan tial rih lo';
       }
-      document.getElementById('nextHouseTitle').textContent = nextHouse ? nextHouse.house_name : 'None';
+      document.getElementById('nextHouseTitle').textContent = nextHouse ? nextHouse.house_name : 'Inn um lo';
       document.getElementById('nextHouseAddr').textContent = nextHouse ? nextHouse.address : 'Kal nak ding Inn pawi kan kal dih cang,kan dih cang tuzaan cu. ';
 
       const curBadge = document.getElementById('currentHouseBadge');
@@ -697,11 +697,11 @@
       if (!selectedPlanTitle) {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-slate-100 border-slate-200 text-slate-800 transition-colors';
         reminderIcon.textContent = '⏸️';
-        reminderTitle.textContent = 'No Active Trip Plan';
-        reminderDesc.textContent = 'Waiting for driver to create or start a trip plan.';
-        stagePill.textContent = 'IDLE';
+        reminderTitle.textContent = 'December 5,12,12 zaanthum chung hi mino Christmas zaan kan vak lai.';
+        reminderDesc.textContent = 'CCBC Chungtel vialte Chirstmas lomhnak nan cung ah um cio ko seh.';
+        stagePill.textContent = ' Timhlamh  mi um ri lo';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800 shrink-0';
-        badge.textContent = 'IDLE';
+        badge.textContent = 'Timhlam um rih lo';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-300 text-slate-900 shrink-0';
       } else if (!isViewingLivePlan) {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-blue-50 border-blue-200 text-blue-950 transition-colors';
@@ -724,7 +724,7 @@
       } else if (phase === 'coming' || phase === 'arrived' || phase === 'serving' || phase === 'done') {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-emerald-50 border-emerald-400 text-emerald-950 transition-colors';
         reminderIcon.textContent = '🚐';
-        reminderTitle.textContent = 'Christmas Zaanvah Nak ';
+        reminderTitle.textContent = 'Christmas Zaanvah Nak Cu ';
         reminderDesc.textContent = activeHouse
           ? `${mainCardTitle}: ${activeHouse.house_name}${nextHouse ? ` • Next: ${nextHouse.house_name}` : ''}`
           : 'Driver is actively on the route.';
@@ -735,13 +735,13 @@
       } else {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors';
         reminderIcon.textContent = '🚦';
-        reminderTitle.textContent = 'Christmas Zaanvah Nak';
+        reminderTitle.textContent = 'Christmas Zaanvahnak Ding Cu';
         reminderDesc.textContent = secondHouse
           ? `${secondHouse.house_name}:- Nan mah Inn in kan tawhk lai`
           : 'Nan mah Inn in kan thawk lai';
-        stagePill.textContent = 'Timh si cang';
+        stagePill.textContent = 'Timh dih si cang';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[12px] font-extrabold bg-amber-200 text-amber-950 shrink-0';
-        badge.textContent = 'Timh si cang';
+        badge.textContent = 'Timh dih si cang';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 shrink-0';
       }
 
@@ -795,7 +795,7 @@
               </div>
             `;
           }).join('')
-        : '<p class="text-xs text-slate-400">No pending houses remaining.</p>';
+        : '<p class="text-xs text-slate-400">Inn Pawl kan tial rih hna lo.</p>';
 
       document.getElementById('completedCountBadge').textContent = completedItems.length;
       const completedContainer = document.getElementById('completedHousesList');
@@ -809,7 +809,7 @@
               <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-600 text-white shrink-0"> Kan kal cang</span>
             </div>
           `).join('')
-        : '<p class="text-xs text-slate-400">No completed houses yet.</p>';
+        : '<p class="text-xs text-slate-400">Inn zeihmanh um rih lo.</p>';
 
       if (map && currentTripState?.lat && currentTripState?.lng) {
         const coords = [currentTripState.lat, currentTripState.lng];
@@ -840,7 +840,7 @@
 
       const container = document.getElementById('stopsList');
       if (!planStops.length) {
-        container.innerHTML = `<p class="text-sm text-slate-400">${selectedPlanTitle ? `No houses added to "${selectedPlanTitle}" yet.` : 'No active trip plan.'}</p>`;
+        container.innerHTML = `<p class="text-sm text-slate-400">${selectedPlanTitle ? `Inn Tial si rih lo. "${selectedPlanTitle}" ` : 'Kal nak ding inn pawl til a si rih lo .'}</p>`;
         return;
       }
 
