@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Driver App — NAN SINAH KAN RA CANG</title>
+  <title>Nan Sinah Kan Ra Cang </title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -25,7 +25,7 @@
           🚐
         </div>
         <h1 class="font-extrabold text-2xl text-slate-900 mt-4 tracking-tight">NAN SINAH KAN RA CANG</h1>
-        <p class="text-sm font-semibold text-slate-600 mt-1">Driver Login</p>
+        <p class="text-sm font-semibold text-slate-600 mt-1">Account Ngeimi Lawng Luhkhawh Si</p>
       </div>
 
       <form id="loginForm" class="bg-white/95 backdrop-blur rounded-3xl p-5 shadow-xl border border-white space-y-4 my-6">
@@ -132,6 +132,17 @@
           </div>
         </div>
 
+        <!-- PRIVATE CUSTOMER SMS PREVIEW ON HOME -->
+        <div class="bg-emerald-50/80 rounded-3xl p-4 shadow-sm border border-emerald-200 flex items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">🔒 Latest Customer SMS (Driver Only)</p>
+            <p id="homeLatestCustomerSms" class="text-xs font-semibold text-slate-800 truncate mt-0.5">No customer messages yet.</p>
+          </div>
+          <button onclick="switchTab('sms')" class="px-3 py-2 rounded-xl bg-emerald-600 active:bg-emerald-700 text-white text-xs font-extrabold shrink-0">
+            Open SMS
+          </button>
+        </div>
+
         <div class="bg-indigo-50/70 rounded-3xl p-4 shadow-sm border border-indigo-200 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-xs uppercase tracking-wider text-indigo-900">📢 Customer Announcement Card</h3>
@@ -202,7 +213,43 @@
         </div>
       </div>
 
-      <!-- TAB 4: CREATE & SWITCH TRIP PLANS -->
+      <!-- TAB 4: DRIVER PRIVATE SMS INBOX & REPLY -->
+      <div id="tab-sms" class="hidden flex-1 px-4 pt-4 space-y-4 overflow-y-auto content-pad">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-blue-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">💬</span>
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900">Reply to Customers</h3>
+                <p class="text-[11px] text-slate-500">Shown under Driver Replies on the public page</p>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input id="driverSmsReplyInput" type="text" placeholder="e.g. Got it, see you soon!" class="flex-1 border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm bg-slate-50" />
+            <button onclick="sendDriverSmsReply()" class="bg-blue-600 active:bg-blue-700 text-white font-extrabold px-4 py-2.5 rounded-2xl text-xs shrink-0 shadow-sm">
+              Send
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-900">🔒 Private Customer SMS</h3>
+              <p class="text-[11px] text-slate-500">Visible only to you (the logged-in driver)</p>
+            </div>
+            <button onclick="clearAllNotifications()" class="text-[11px] font-extrabold text-rose-600 px-2.5 py-1 rounded-xl bg-rose-50">
+              Clear All
+            </button>
+          </div>
+          <div id="driverSmsList" class="space-y-2 max-h-[55dvh] overflow-y-auto">
+            <p class="text-xs text-slate-400">No customer SMS messages yet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: CREATE & SWITCH TRIP PLANS -->
       <div id="tab-more" class="hidden flex-1 px-4 pt-4 space-y-4 overflow-y-auto content-pad">
 
         <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-blue-200 space-y-3">
@@ -239,7 +286,7 @@
             Send Customer Announcement
           </button>
           <button onclick="clearAllNotifications()" class="w-full bg-rose-50 active:bg-rose-100 border border-rose-200 text-rose-700 font-extrabold py-3 rounded-2xl text-xs">
-            🗑️ Clear All Notification Messages
+            🗑️ Clear All Notification &amp; SMS Messages
           </button>
         </div>
 
@@ -252,22 +299,27 @@
       </div>
 
       <!-- FIXED BOTTOM TAB BAR -->
-      <nav class="bg-white border-t border-slate-200 grid grid-cols-4 pt-2.5 safe-bottom text-center fixed bottom-0 left-0 right-0 max-w-lg mx-auto z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+      <nav class="bg-white border-t border-slate-200 grid grid-cols-5 pt-2.5 safe-bottom text-center fixed bottom-0 left-0 right-0 max-w-lg mx-auto z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
         <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center text-blue-600 font-extrabold py-1">
-          <span class="text-xl leading-none">🏠</span>
-          <span class="text-xs mt-1">Home</span>
+          <span class="text-lg leading-none">🏠</span>
+          <span class="text-[11px] mt-1">Home</span>
         </button>
         <button onclick="switchTab('stops')" id="nav-stops" class="flex flex-col items-center justify-center text-slate-400 font-semibold py-1">
-          <span class="text-xl leading-none">📋</span>
-          <span class="text-xs mt-1">Edit Trip</span>
+          <span class="text-lg leading-none">📋</span>
+          <span class="text-[11px] mt-1">Edit Trip</span>
         </button>
         <button onclick="switchTab('map')" id="nav-map" class="flex flex-col items-center justify-center text-slate-400 font-semibold py-1">
-          <span class="text-xl leading-none">🗺️</span>
-          <span class="text-xs mt-1">Map</span>
+          <span class="text-lg leading-none">🗺️</span>
+          <span class="text-[11px] mt-1">Map</span>
+        </button>
+        <button onclick="switchTab('sms')" id="nav-sms" class="relative flex flex-col items-center justify-center text-slate-400 font-semibold py-1">
+          <span class="text-lg leading-none">💬</span>
+          <span id="driverSmsBadge" class="hidden absolute top-0.5 right-3 bg-rose-600 text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+          <span class="text-[11px] mt-1">SMS</span>
         </button>
         <button onclick="switchTab('more')" id="nav-more" class="flex flex-col items-center justify-center text-slate-400 font-semibold py-1">
-          <span class="text-xl leading-none">🗂️</span>
-          <span class="text-xs mt-1">Plans</span>
+          <span class="text-lg leading-none">🗂️</span>
+          <span class="text-[11px] mt-1">Plans</span>
         </button>
       </nav>
     </div>
@@ -283,6 +335,8 @@
     let lastOsrmCallTime = 0;
     let allDbStops = [];
     let cachedStops = [];
+    let allNotifications = [];
+    let lastSeenSmsCount = 0;
     let currentPhase = 'before_leaving';
     let activeIdx = 0;
     let currentTripTitle = '';
@@ -374,6 +428,69 @@
       return Array.from(set);
     }
 
+    function renderDriverSms() {
+      const visible = allNotifications.filter(n => {
+        if (!clearedAfterTs) return true;
+        return new Date(n.created_at).getTime() > clearedAfterTs;
+      });
+      const smsItems = visible.filter(n =>
+        (n.message || '').startsWith('[CUSTOMER_SMS]') || (n.message || '').startsWith('[DRIVER_REPLY]')
+      );
+      const customerOnly = smsItems.filter(n => (n.message || '').startsWith('[CUSTOMER_SMS]'));
+
+      const latestPreview = document.getElementById('homeLatestCustomerSms');
+      if (latestPreview) {
+        latestPreview.textContent = customerOnly.length
+          ? customerOnly[0].message.replace(/^\[CUSTOMER_SMS\]\s*/, '')
+          : 'No customer messages yet.';
+      }
+
+      const badge = document.getElementById('driverSmsBadge');
+      const unread = Math.max(0, customerOnly.length - lastSeenSmsCount);
+      if (badge) {
+        if (unread > 0 && document.getElementById('tab-sms').classList.contains('hidden')) {
+          badge.textContent = unread;
+          badge.classList.remove('hidden');
+        } else {
+          lastSeenSmsCount = customerOnly.length;
+          badge.classList.add('hidden');
+        }
+      }
+
+      const list = document.getElementById('driverSmsList');
+      if (!list) return;
+      if (!smsItems.length) {
+        list.innerHTML = '<p class="text-xs text-slate-400">No customer SMS messages yet.</p>';
+        return;
+      }
+
+      list.innerHTML = smsItems.map(n => {
+        const raw = n.message || '';
+        const isDriver = raw.startsWith('[DRIVER_REPLY]');
+        const clean = raw.replace(/^\[(CUSTOMER_SMS|DRIVER_REPLY)\]\s*/, '');
+        return `
+          <div class="p-3 rounded-2xl border ${isDriver ? 'bg-blue-50 border-blue-200' : 'bg-emerald-50 border-emerald-200'} space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isDriver ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white'}">
+                ${isDriver ? '🚐 YOU (DRIVER)' : '🔒 CUSTOMER SMS'}
+              </span>
+              <span class="text-[11px] text-slate-400">${new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">${clean}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function sendDriverSmsReply() {
+      const input = document.getElementById('driverSmsReplyInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      await db.from('notifications').insert({ message: `[DRIVER_REPLY] Driver: ${msg}` });
+      input.value = '';
+      await loadDriverNotifications();
+    }
+
     function renderDriverUI() {
       const activeLabel = currentTripTitle || 'No Active Trip Plan';
       const isBeforeLeaving = currentPhase === 'before_leaving';
@@ -451,6 +568,7 @@
       }
 
       renderSavedPlans();
+      renderDriverSms();
     }
 
     function renderSavedPlans() {
@@ -497,16 +615,17 @@
     }
 
     function switchTab(tab) {
-      ['home', 'stops', 'map', 'more'].forEach(t => {
+      ['home', 'stops', 'map', 'sms', 'more'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         const nav = document.getElementById(`nav-${t}`);
         nav.className = t === tab
-          ? 'flex flex-col items-center justify-center text-blue-600 font-extrabold py-1'
-          : 'flex flex-col items-center justify-center text-slate-400 font-semibold py-1';
+          ? 'relative flex flex-col items-center justify-center text-blue-600 font-extrabold py-1'
+          : 'relative flex flex-col items-center justify-center text-slate-400 font-semibold py-1';
       });
-      const titles = { home: currentTripTitle || 'Driver Home', stops: 'Edit Trip & Stops', map: 'Trip Map', more: 'Trip Plans & Notices' };
+      const titles = { home: currentTripTitle || 'Driver Home', stops: 'Edit Trip & Stops', map: 'Trip Map', sms: 'Private Customer SMS', more: 'Trip Plans & Notices' };
       document.getElementById('headerTitle').textContent = titles[tab];
       if (tab === 'map') initDriverMap();
+      if (tab === 'sms') renderDriverSms();
     }
 
     function initDriverMap() {
@@ -515,6 +634,20 @@
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(driverMap);
       }
       setTimeout(() => driverMap.invalidateSize(), 150);
+    }
+
+    async function loadDriverNotifications() {
+      const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(30);
+      allNotifications = notifs || [];
+      renderDriverSms();
+    }
+
+    function subscribeDriverRealtime() {
+      db.channel('driver-sms-listener')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, async () => {
+          await loadDriverNotifications();
+        })
+        .subscribe();
     }
 
     async function checkAuth() {
@@ -536,6 +669,8 @@
           liveEta = st.eta_minutes || 0;
         }
         await loadDriverStops();
+        await loadDriverNotifications();
+        subscribeDriverRealtime();
         startGpsTracking();
       } else {
         document.getElementById('loginView').classList.remove('hidden');
@@ -631,6 +766,8 @@
     async function deleteNotificationsFromDb() {
       await db.from('notifications').delete().gte('created_at', '1970-01-01T00:00:00Z');
       clearedAfterTs = Date.now();
+      allNotifications = [];
+      lastSeenSmsCount = 0;
     }
 
     async function syncStateToDb(msg) {
@@ -650,6 +787,7 @@
       await db.from('trip_state').update(payload).eq('id', 1);
       if (msg) {
         await db.from('notifications').insert({ message: msg });
+        await loadDriverNotifications();
       }
       if (lastGpsPos) await recalculateOsrmAndSync(lastGpsPos.lat, lastGpsPos.lng, true);
     }
@@ -772,10 +910,10 @@
     }
 
     async function clearAllNotifications() {
-      if (!confirm('Remove all notification messages and clear the customer announcement?')) return;
+      if (!confirm('Remove all notification & SMS messages and clear the customer announcement?')) return;
       await deleteNotificationsFromDb();
       await syncStateToDb('');
-      alert('All old notification messages cleared!');
+      alert('All notification and SMS messages cleared!');
     }
 
     async function deleteTripPlan(title) {
@@ -813,6 +951,7 @@
         updated_at: new Date().toISOString()
       }).eq('id', 1);
       input.value = '';
+      await loadDriverNotifications();
       alert('Customer announcement posted!');
     }
 
