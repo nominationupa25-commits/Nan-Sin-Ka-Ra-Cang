@@ -1066,6 +1066,26 @@
     }
 
     checkAuth();
+    
+async function geocodeAddress(address) {
+      const candidates = [
+        address.trim(),
+        address.replace(/\bLane\b/gi, 'Ln').replace(/\bRoad\b/gi, 'Rd').replace(/\bDrive\b/gi, 'Dr').trim()
+      ];
+
+      for (const q of [...new Set(candidates)]) {
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
+          const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+          }
+        } catch (e) {}
+      }
+      return { lat: null, lng: null };
+    }
+
   </script>
 </body>
 </html>
