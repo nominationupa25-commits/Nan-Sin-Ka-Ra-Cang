@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>NAN SINAH KAN RA CANG </title>
+  <title>NAN SINAH KAN RA CANG</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -36,15 +36,15 @@
   <div id="welcomeScreen" class="min-h-screen w-full bg-[#0b5ed7] flex items-center justify-center px-6 py-8">
     <div class="w-full max-w-sm bg-white rounded-3xl px-6 py-8 shadow-2xl text-center">
       <h1 class="text-xl sm:text-2xl font-extrabold text-[#0b4bb3] tracking-tight uppercase">
-       🎄Christmas Zaanvahnak🎄
+        🎄Christmas Zaanvah Nak🎄 
       </h1>
       <p class="text-xs sm:text-sm font-medium text-slate-600 mt-1.5 mb-6">
-        CCBC mino nan sinah kan ra cang
+        👨‍👩‍👧‍👦 CCBC Mino Nan Sinah Kan Ra Cang
       </p>
 
       <div class="space-y-3.5">
         <a href="driver.html" class="w-full bg-[#0b4bb3] active:bg-[#083a8c] text-white font-extrabold py-3.5 px-4 rounded-xl text-sm tracking-wide flex items-center justify-center gap-2 shadow-sm transition">
-          <span>🚐🚗</span>
+          <span>🚗</span>
           <span>DRIVER</span>
         </a>
 
@@ -66,8 +66,8 @@
           ←
         </button>
         <div class="min-w-0">
-          <h1 id="publicTripTitle" class="font-extrabold text-base tracking-tight leading-tight truncate"> Zaanvah Nak Inn Tialmi Kan Chia Rih Lo</h1>
-          <p class="text-[12px] text-blue-300"> 🎄 MiNo Christmas Zaanvah Nak 🎄  </p>
+          <h1 id="publicTripTitle" class="font-extrabold text-base tracking-tight leading-tight truncate">Zaanvah Nak Inn Tialmi Kan Chia Rih Lo</h1>
+          <p class="text-[11px] text-blue-100">🎄 MiNo Christmas Zaanvah Nak 🎄</p>
         </div>
       </div>
       <span id="liveBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-lime-400 text-slate-950 shrink-0">
@@ -87,7 +87,7 @@
             <span id="viewingLiveTag" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">● Live Active Plan</span>
           </div>
           <div id="customerPlanChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            <span class="text-xs text-slate-400">Loading trip plans...</span>
+            <span class="text-xs text-slate-400">Tu hu tlawmpal ah kan rak langter lai ...</span>
           </div>
         </section>
 
@@ -96,7 +96,7 @@
             <div class="flex items-center gap-2.5">
               <span id="tripReminderIcon" class="text-2xl">🚦</span>
               <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 opacity-95">Theihternak</p>
+                <p class="text-[11px] font-extrabold uppercase tracking-wider opacity-75">Zaanvah ning hngalhfianter Nak</p>
                 <h2 id="tripReminderTitle" class="text-base font-extrabold leading-tight">Start Trip</h2>
               </div>
             </div>
@@ -105,7 +105,7 @@
             </span>
           </div>
           <p id="tripReminderDesc" class="text-xs font-semibold mt-2 opacity-90 leading-snug">
-            We will start in your house
+            Nan mah Inn In kan thawk lai
           </p>
         </section>
 
@@ -116,9 +116,9 @@
                 🚐
               </div>
               <div class="min-w-0">
-                <p id="mainCardStatusTitle" class="text-[11x] uppercase font-extrabold tracking-wider text-emerald-500">Tu Zaan Zaanvah Nak Cu</p>
-                <h2 id="comingHouseName" class="text-sm sm:text-sm font-extrabold text-emerald-600 leading-snug">We will start in your house</h2>
-                <p id="comingHouseAddr" class="text-sm text-slate-900 truncate mt-0.5">—</p>
+                <p id="mainCardStatusTitle" class="text-[11px] uppercase font-extrabold tracking-wider text-emerald-700">Tu Zaan Zaanvah Nak Cu</p>
+                <h2 id="comingHouseName" class="text-xl sm:text-1xl font-extrabold text-emerald-500 leading-snug">Nan mah Inn in kan thawk lai</h2>
+                <p id="comingHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">—</p>
               </div>
             </div>
             <span id="lastUpdated" class="text-xs font-medium text-slate-400 shrink-0 pt-1">--:--</span>
@@ -128,14 +128,14 @@
             <div class="flex items-center gap-3 bg-emerald-50/70 p-3 rounded-2xl border border-emerald-200/70">
               <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-base shrink-0">🕒</div>
               <div>
-                <p class="text-[11px] text-slate-700 font-semibold"> Phanhcaan</p>
+                <p class="text-[11px] text-slate-500 font-semibold">Phanhcaan</p>
                 <p id="etaText" class="text-base font-extrabold text-emerald-700">-- min</p>
               </div>
             </div>
             <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
               <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-base shrink-0">📍</div>
               <div>
-                <p class="text-[11px] text-slate-700 font-semibold">A hlat-neih</p>
+                <p class="text-[11px] text-slate-500 font-semibold">A hlat-neih</p>
                 <p id="distText" class="text-base font-extrabold text-slate-900">-- mi</p>
               </div>
             </div>
@@ -145,8 +145,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <section class="bg-white rounded-3xl p-4 shadow-sm border border-lime-300">
             <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-lime-700">🏠 Atu Kan Kal Lio Nak Inn </span>
-              <span id="currentHouseBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-lime-100 text-lime-800">Atu</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-lime-700">🏠 Atu Kan Kal Lio Nak Inn</span>
+              <span id="currentHouseBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-lime-100 text-lime-800">Atu Inn</span>
             </div>
             <h3 id="currentHouseTitle" class="text-lg font-extrabold text-slate-900 truncate">—</h3>
             <p id="currentHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">—</p>
@@ -158,7 +158,7 @@
               <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">NEXT</span>
             </div>
             <h3 id="nextHouseTitle" class="text-lg font-extrabold text-slate-900 truncate">—</h3>
-            <p id="nextHouseAddr" class="text-xs text-slate-500 truncate mt-0.5"> Kal Nak Ding Inn A Um Ti LO</p>
+            <p id="nextHouseAddr" class="text-xs text-slate-500 truncate mt-0.5">Kal Nak Ding Inn A Um Ti LO</p>
           </section>
         </div>
 
@@ -168,11 +168,25 @@
               <span class="text-lg">📢</span>
               <h3 class="font-extrabold text-xs uppercase tracking-wider text-indigo-900">Mipi Sin Thawngthanhnak</h3>
             </div>
-            <span class="text-[11px] font-bold text-indigo-600"> Kan hmang rih lo</span>
+            <span class="text-[11px] font-bold text-indigo-600">● Zoh cang ...</span>
           </div>
           <p id="customerAnnouncementText" class="text-sm font-semibold text-slate-800 leading-snug">
-            Hi ka hin a herhmi thawngthanhnak kan rak tuah te lai.
+             Hi ka ah hin kan um kal ning cang kan rak langhter te lai.
           </p>
+        </section>
+
+        <!-- PRIVATE SMS CARD ON LIVE TAB -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">🔒</div>
+            <div class="min-w-0">
+              <h3 class="font-extrabold text-sm text-slate-900">📩 Mino Upa Sinah Ca Kuat Nak </h3>
+              <p class="text-xs text-slate-500 truncate"> Mino Upa Lawng Nih Na Ca Kuat An Hmuh Khawh. </p>
+            </div>
+          </div>
+          <button onclick="switchPublicTab('sms')" class="px-3.5 py-2 rounded-2xl bg-emerald-600 active:bg-emerald-700 text-white text-xs font-extrabold shrink-0 shadow-sm">
+            Send SMS
+          </button>
         </section>
       </div>
 
@@ -182,12 +196,12 @@
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
               <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-bold">⏳</span>
-              <h3 class="font-extrabold text-sm text-slate-900"> 🏠 Kal Rih Lomi Inn Pawl</h3>
+              <h3 class="font-extrabold text-sm text-slate-900">🏠 Kal Rih Lomi Inn Pawl</h3>
             </div>
             <span id="pendingCountBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0</span>
           </div>
           <div id="pendingHousesList" class="space-y-2">
-            <p class="text-xs text-slate-400">Inn Pawl Kan Tial Rih Lo.</p>
+            <p class="text-xs text-slate-400">Inn Pawl Kan Tial Rih Lo...</p>
           </div>
         </section>
 
@@ -200,17 +214,17 @@
             <span id="completedCountBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">0</span>
           </div>
           <div id="completedHousesList" class="space-y-2">
-            <p class="text-xs text-slate-400">Inn An Um RIh Lo.</p>
+            <p class="text-xs text-slate-400">Inn An Um RIh Lo...</p>
           </div>
         </section>
 
         <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-3">
             <h3 class="font-extrabold text-sm text-slate-800">📋🏠Kal Nak Ding Ah Timhlamh Mi Inn Pawl</h3>
-            <span id="selectedPlanCount" class="text-xs font-bold text-slate-400">0 stops</span>
+            <span id="selectedPlanCount" class="text-xs font-bold text-slate-400">● Hngak rih ...</span>
           </div>
           <div id="stopsList" class="space-y-2.5">
-            <p class="text-sm text-slate-400">Loading stops...</p>
+            <p class="text-sm text-slate-400">Tu hnu tlawmpal ah Inn pawl kan rak tial lai ...</p>
           </div>
         </section>
       </div>
@@ -226,21 +240,77 @@
         </section>
       </div>
 
-      <!-- TAB 4: NOTIFICATIONS -->
+      <!-- TAB 4: PRIVATE CUSTOMER TO DRIVER SMS -->
+      <div id="pub-tab-sms" class="hidden space-y-3.5">
+        <section class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-300 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🔒</span>
+              <div>
+                <h3 class="font-extrabold text-sm text-slate-900">📩 Mino Upa Sinah Ca Kuat Nak</h3>
+                <p class="text-[11px] text-slate-500">Mino Upa lawng nih na ca kuatmi an rel khawh.</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Mino Upa</span>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Inn Ngeitu Min*</label>
+            <input id="smsSenderName" type="text" placeholder="e.g. Smith House" class="w-full mt-1 border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm bg-slate-50 focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <!-- Quick SMS Preset Buttons -->
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Tial Cia Mi Hi Hmek In Kuat Khah Si </p>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              <button type="button" onclick="fillQuickSms('Coming out now!')" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shrink-0">👋 Coming out now!</button>
+              <button type="button" onclick="fillQuickSms('Please wait 2 minutes.')" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0">⏳ Wait 2 mins</button>
+              <button type="button" onclick="fillQuickSms('No pickup needed today, thank you.')" class="px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold shrink-0">🚫 Skip today</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Ca Kuat Tialnak *</label>
+            <textarea id="smsMessageInput" rows="3" placeholder="Type your private message to the driver..." class="w-full mt-1 border border-slate-300 rounded-2xl px-3.5 py-2.5 text-sm bg-slate-50 focus:outline-none focus:border-emerald-500"></textarea>
+          </div>
+
+          <div id="smsSentBanner" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold">
+            ✅ Sent privately! Only the driver can see and read your message.
+          </div>
+
+          <button id="sendSmsBtn" onclick="sendCustomerSms()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-md flex items-center justify-center gap-2">
+            <span>📩</span>
+            <span>Send SMS to Mino Upa</span>
+          </button>
+        </section>
+
+        <!-- DRIVER REPLIES ONLY (CUSTOMER SMS NEVER DISPLAYED PUBLICLY) -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-extrabold text-sm text-slate-800">🙋Mino Upa Nih Ca An Leh Mi Zohnak</h3>
+            <span class="text-xs text-blue-600 font-bold">● Mioa Upa Theihternak</span>
+          </div>
+          <div id="publicSmsList" class="space-y-2 max-h-[40dvh] overflow-y-auto">
+            <p class="text-xs text-slate-400">Mino Upa Sin In Ca Leh Mi A Um Rih Lo ...</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 5: NOTIFICATIONS -->
       <div id="pub-tab-notices" class="hidden space-y-3.5">
         <section class="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-3xl p-4 shadow-sm border border-indigo-200">
           <div class="flex items-center gap-2 mb-1.5">
             <span class="text-lg">📢</span>
-            <h3 class="font-extrabold text-xs uppercase tracking-wider text-indigo-900">Thawngthanhnak</h3>
+            <h3 class="font-extrabold text-xs uppercase tracking-wider text-indigo-900">Ahnunbik Thawngthanknak</h3>
           </div>
           <p id="noticeTabAnnouncement" class="text-sm font-semibold text-slate-800 leading-snug">
-            Mah ka zawn ah hin zaanvah lio thil sining Thawngthanhnak si te lai.
+            Kan um kal ningcang thawngthanh mi cu hi ka hin kan rak lang te lai.
           </p>
         </section>
 
         <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-2.5">
-            <h3 class="font-extrabold text-sm text-slate-800">🔔 Theihternak</h3>
+            <h3 class="font-extrabold text-sm text-slate-800">🔔Theihternak Ca Kuat</h3>
             <span class="text-xs text-emerald-600 font-bold">● Live</span>
           </div>
           <div id="notificationList" class="space-y-2 max-h-[55dvh] overflow-y-auto"></div>
@@ -250,22 +320,26 @@
     </main>
 
     <!-- FIXED PUBLIC VIEW BOTTOM TAB BAR -->
-    <nav class="bg-white border-t border-slate-200 grid grid-cols-4 pt-2.5 safe-bottom text-center fixed bottom-0 left-0 right-0 max-w-lg mx-auto z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+    <nav class="bg-white border-t border-slate-200 grid grid-cols-5 pt-2.5 safe-bottom text-center fixed bottom-0 left-0 right-0 max-w-lg mx-auto z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
       <button onclick="switchPublicTab('live')" id="pub-nav-live" class="flex flex-col items-center justify-center text-blue-600 font-extrabold py-1">
-        <span class="text-xl leading-none">🚐🏠</span>
-        <span class="text-xs mt-1">Zaanvahnak</span>
+        <span class="text-lg leading-none">🚐🏠</span>
+        <span class="text-[11px] mt-1">Zaanvahnak</span>
       </button>
       <button onclick="switchPublicTab('houses')" id="pub-nav-houses" class="flex flex-col items-center justify-center text-slate-400 font-semibold py-1">
-        <span class="text-xl leading-none">🏠📋</span>
-        <span class="text-xs mt-1">Inn Pawl</span>
+        <span class="text-lg leading-none">📋🏠</span>
+        <span class="text-[11px] mt-1">Innpawl</span>
       </button>
       <button onclick="switchPublicTab('map')" id="pub-nav-map" class="flex flex-col items-center justify-center text-slate-400 font-semibold py-1">
-        <span class="text-xl leading-none">🗺️</span>
-        <span class="text-xs mt-1">Map</span>
+        <span class="text-lg leading-none">🗺️</span>
+        <span class="text-[11px] mt-1">Map</span>
+      </button>
+      <button onclick="switchPublicTab('sms')" id="pub-nav-sms" class="flex flex-col items-center justify-center text-slate-400 font-semibold py-1">
+        <span class="text-lg leading-none">📩</span>
+        <span class="text-[11px] mt-1">SMS To Upa</span>
       </button>
       <button onclick="switchPublicTab('notices')" id="pub-nav-notices" class="flex flex-col items-center justify-center text-slate-400 font-semibold py-1">
-        <span class="text-xl leading-none">🔔</span>
-        <span class="text-xs mt-1">Theihternak</span>
+        <span class="text-lg leading-none">🔔</span>
+        <span class="text-[11px] mt-1">Theihternak</span>
       </button>
     </nav>
   </div>
@@ -291,7 +365,7 @@
     });
 
     function switchPublicTab(tab) {
-      ['live', 'houses', 'map', 'notices'].forEach(t => {
+      ['live', 'houses', 'map', 'sms', 'notices'].forEach(t => {
         document.getElementById(`pub-tab-${t}`).classList.toggle('hidden', t !== tab);
         const nav = document.getElementById(`pub-nav-${t}`);
         nav.className = t === tab
@@ -303,6 +377,38 @@
         initMapIfNeeded();
         renderAll();
       }
+    }
+
+    function fillQuickSms(text) {
+      document.getElementById('smsMessageInput').value = text;
+    }
+
+    async function sendCustomerSms() {
+      const sender = document.getElementById('smsSenderName').value.trim();
+      const text = document.getElementById('smsMessageInput').value.trim();
+      if (!sender) return alert('Zaangfahnak tein Namin tial chih.');
+      if (!text) return alert('Zangfahnak tein Mino upa sinah cakuat tial chih .');
+
+      const btn = document.getElementById('sendSmsBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+
+      localStorage.setItem('customer_sms_name', sender);
+      const formatted = `[CUSTOMER_SMS] ${sender}: ${text}`;
+      const { error } = await db.from('notifications').insert({ message: formatted });
+
+      btn.disabled = false;
+      btn.innerHTML = '<span>📩</span><span>Send SMS to Mino upa</span>';
+
+      if (error) {
+        alert(`Ca na kuat nui a lut kho lo : ${error.message}`);
+        return;
+      }
+
+      document.getElementById('smsMessageInput').value = '';
+      const banner = document.getElementById('smsSentBanner');
+      banner.classList.remove('hidden');
+      setTimeout(() => banner.classList.add('hidden'), 5000);
     }
 
     function extractStopPlan(stop) {
@@ -340,12 +446,12 @@
     }
 
     function getMainCardTitleByPhase(phase, isViewingLivePlan) {
-      if (!isViewingLivePlan) return 'Mipi Sin Theihter Nak';
-      if (phase === 'before_leaving') return 'Tu Zaan Zaanvah Nak Cu';
+      if (!isViewingLivePlan) return 'Mipi Sin Theihternak';
+      if (phase === 'before_leaving') return 'Tuzaan Zaanvah Nak Cu';
       if (phase === 'arrived') return '🏠 Nan Inn Kan Phan Cang';
-      if (phase === 'serving') return '📖🛐 Thlacam Pumhnak Kan Tuah Lio';
-      if (phase === 'done' || phase === 'end_trip') return '🏠✓ An Nih Inn Atu Kan I Lim';
-      return '🚐🏠 Nan Inn Ah Kan Ra Lio Cang';
+      if (phase === 'serving') return '📖🛐 Thlacam, Pumhnak Kan Tiah Lio';
+      if (phase === 'done' || phase === 'end_trip') return '🏠✓ An Inn Kan Dih Cang';
+      return '🚐🏠 Nan Inn Ah Kan Ra Lio Cang.';
     }
 
     function initMapIfNeeded() {
@@ -361,6 +467,8 @@
     function openPublicView() {
       document.getElementById('welcomeScreen').classList.add('hidden');
       document.getElementById('publicApp').classList.remove('hidden');
+      const savedName = localStorage.getItem('customer_sms_name');
+      if (savedName) document.getElementById('smsSenderName').value = savedName;
       window.scrollTo({ top: 0 });
       if (!dataInitialized) {
         dataInitialized = true;
@@ -398,17 +506,17 @@
       if (!isViewingLivePlan) {
         return { label: 'PLANNED STOP', badgeCls: 'bg-slate-100 text-slate-700', dotCls: 'bg-blue-500', pinColor: '#3b82f6' };
       }
-      if (phase === 'end_trip') return { label: 'Kan Kal Cang', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
-      if (index < activeIdx) return { label: 'Kan Kal Cang', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
+      if (phase === 'end_trip') return { label: 'Kan Lim Cang', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
+      if (index < activeIdx) return { label: 'Kan Lim Cang ', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
       if (index === activeIdx) {
         if (phase === 'before_leaving') return { label: 'CURRENT', badgeCls: 'bg-lime-500 text-white', dotCls: 'bg-lime-500', pinColor: '#84cc16' };
-        if (phase === 'coming')         return { label: activeIdx > 1 ? `COMING TO YOUR HOUSE (${eta}m)` : `An Inn Kan Kal Lio Si (${eta}m)`, badgeCls: 'bg-emerald-600 text-white', dotCls: 'bg-emerald-600', pinColor: '#16a34a' };
-        if (phase === 'arrived')        return { label: ' An Inn Kan Phan', badgeCls: 'bg-amber-500 text-white', dotCls: 'bg-amber-500', pinColor: '#f59e0b' };
-        if (phase === 'serving')        return { label: 'Thla Kan Cam Lio', badgeCls: 'bg-sky-600 text-white', dotCls: 'bg-sky-600', pinColor: '#0284c7' };
-        if (phase === 'done')           return { label: 'An Inn Kan Lim Cang', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
+        if (phase === 'coming')         return { label: activeIdx > 1 ? `Nan Inn ah kan ra lio (${eta}m)` : ` Inn kan kal lio Si (${eta}m)`, badgeCls: 'bg-emerald-600 text-white', dotCls: 'bg-emerald-600', pinColor: '#16a34a' };
+        if (phase === 'arrived')        return { label: 'Inn kan phan', badgeCls: 'bg-amber-500 text-white', dotCls: 'bg-amber-500', pinColor: '#f59e0b' };
+        if (phase === 'serving')        return { label: 'Thlacamnak kan tuah lio', badgeCls: 'bg-sky-600 text-white', dotCls: 'bg-sky-600', pinColor: '#0284c7' };
+        if (phase === 'done')           return { label: 'Inn kan lim cang ', badgeCls: 'bg-purple-600 text-white', dotCls: 'bg-purple-600', pinColor: '#9333ea' };
       }
       if (index === activeIdx + 1) return { label: 'NEXT', badgeCls: 'bg-blue-600 text-white', dotCls: 'bg-blue-600', pinColor: '#2563eb' };
-      return { label: 'PENDING', badgeCls: 'bg-slate-100 text-slate-600', dotCls: 'bg-slate-400', pinColor: '#94a3b8' };
+      return { label: 'Kan kal rih lo ', badgeCls: 'bg-slate-100 text-slate-600', dotCls: 'bg-slate-400', pinColor: '#94a3b8' };
     }
 
     async function drawLiveRouteLine(planStops, idx, isViewingLivePlan) {
@@ -458,7 +566,7 @@
 
       const chipsEl = document.getElementById('customerPlanChips');
       if (!availablePlans.length) {
-        chipsEl.innerHTML = `<span class="text-xs text-slate-600"> Zaanvak nak ding inn pawl tialmi kan chia rih lo.</span>`;
+        chipsEl.innerHTML = `<span class="text-xs text-slate-400">Kan kal nak ding Inn pawl kan tial rih lo.</span>`;
       } else {
         chipsEl.innerHTML = availablePlans.map(title => {
           const isSelected = title === selectedPlanTitle;
@@ -475,17 +583,17 @@
 
       const liveTag = document.getElementById('viewingLiveTag');
       if (!selectedPlanTitle) {
-        liveTag.textContent = 'Inn um rih lo';
+        liveTag.textContent = 'Hngak rih...';
         liveTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
       } else if (isViewingLivePlan) {
-        liveTag.textContent = 'Inn an um cang';
+        liveTag.textContent = '● Inn um cang';
         liveTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
       } else {
-        liveTag.textContent = 'Inn chiahmi hna';
+        liveTag.textContent = 'Timhtuahmi Inn';
         liveTag.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700';
       }
 
-      document.getElementById('publicTripTitle').textContent = selectedPlanTitle || ' Zaanvah Nak Ding Kan Chia Rih Lo ';
+      document.getElementById('publicTripTitle').textContent = selectedPlanTitle || 'No Active Trip Plan';
       document.getElementById('selectedPlanCount').textContent = `${planStops.length} stop${planStops.length === 1 ? '' : 's'}`;
 
       const mainCardTitle = getMainCardTitleByPhase(phase, isViewingLivePlan);
@@ -498,21 +606,21 @@
       statusTitleEl.textContent = mainCardTitle;
 
       if (!selectedPlanTitle) {
-        houseNameEl.textContent = 'I tawnnak ding cu';
-        houseAddrEl.textContent = 'Biakinn ah 4:00pm ah kan i tawng hna lai';
+        houseNameEl.textContent = 'No active PPPPPP oooooo trip plan';
+        houseAddrEl.textContent = '—';
       } else if (isBeforeLeaving) {
         houseNameEl.textContent = secondHouse
-          ? `${secondHouse.house_name} — Nan Mah Inn In Kan Thawk Lai`
-          : 'Nan Mah Inn In Kan Thawk Lai';
+          ? `${secondHouse.house_name}: Nan mah Inn in kan thawk lai.`
+          : 'Nan mah Inn in kan thawk lai. ';
         houseAddrEl.textContent = secondHouse ? secondHouse.address : '—';
       } else {
-        houseNameEl.textContent = activeHouse ? activeHouse.house_name : 'Inn um rih li';
+        houseNameEl.textContent = activeHouse ? activeHouse.house_name : 'Inn pawl kan tial rih lo.';
         houseAddrEl.textContent = activeHouse ? activeHouse.address : '—';
       }
 
       if (isBeforeLeaving) {
-        statusTitleEl.className = 'text-[16px] uppercase font-extrabold tracking-wider text-amber-700';
-        houseNameEl.className = 'text-xl sm:text-1xl font-extrabold text-amber-700 leading-snug';
+        statusTitleEl.className = 'text-[11px] uppercase font-extrabold tracking-wider text-amber-700';
+        houseNameEl.className = 'text-xl sm:text-2xl font-extrabold text-amber-700 leading-snug';
         mainCardEl.className = 'bg-white rounded-3xl p-4 shadow-sm border-2 border-amber-300 transition-colors';
         mainIconEl.className = 'w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0';
         mainIconEl.textContent = '🚦';
@@ -539,7 +647,7 @@
         houseNameEl.className = 'text-2xl font-extrabold text-emerald-600 leading-snug truncate';
         mainCardEl.className = 'bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-300 transition-colors';
         mainIconEl.className = 'w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0';
-        mainIconEl.textContent = '⛪';
+        mainIconEl.textContent = '🚐';
       }
 
       document.getElementById('etaText').textContent = (isViewingLivePlan && !isBeforeLeaving) ? `${eta} min` : '-- min';
@@ -549,33 +657,33 @@
       }
 
       if (isBeforeLeaving) {
-        document.getElementById('currentHouseTitle').textContent = firstHouse ? firstHouse.house_name : 'Inn um rih lo';
-        document.getElementById('currentHouseAddr').textContent = firstHouse ? firstHouse.address : ' I tawnnak ding Inn kan chia rih lo ';
+        document.getElementById('currentHouseTitle').textContent = firstHouse ? firstHouse.house_name : 'None';
+        document.getElementById('currentHouseAddr').textContent = firstHouse ? firstHouse.address : 'Kal nak ding Inn kan tial rih lo';
       } else {
-        document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'Inn um rih lo';
-        document.getElementById('currentHouseAddr').textContent = activeHouse ? activeHouse.address : 'I tawnnak ding Inn kan chia rih lo';
+        document.getElementById('currentHouseTitle').textContent = activeHouse ? activeHouse.house_name : 'None';
+        document.getElementById('currentHouseAddr').textContent = activeHouse ? activeHouse.address : 'Kal nak ding Inn kan tial rih lo';
       }
-      document.getElementById('nextHouseTitle').textContent = nextHouse ? nextHouse.house_name : 'Inn um rih lo';
-      document.getElementById('nextHouseAddr').textContent = nextHouse ? nextHouse.address : 'Kan kal nak ding Inn kan chia rih lo';
+      document.getElementById('nextHouseTitle').textContent = nextHouse ? nextHouse.house_name : 'None';
+      document.getElementById('nextHouseAddr').textContent = nextHouse ? nextHouse.address : 'Kal nak ding Inn pawi kan kal dih cang,kan dih cang tuzaan cu. ';
 
       const curBadge = document.getElementById('currentHouseBadge');
       if (!isViewingLivePlan) {
-        curBadge.textContent = 'Kal Hlan';
+        curBadge.textContent = 'Thawk hlan';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700';
       } else if (phase === 'coming') {
-        curBadge.textContent = 'Kal Lio';
+        curBadge.textContent = 'Kan kal lio';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
       } else if (phase === 'arrived') {
         curBadge.textContent = 'Kan Phan';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
       } else if (phase === 'serving') {
-        curBadge.textContent = 'Tlacam Lio';
+        curBadge.textContent = 'Thlacam lio si';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800';
       } else if (phase === 'done' || phase === 'end_trip') {
-        curBadge.textContent = 'Kan Lim';
+        curBadge.textContent = 'Kan i lim';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800';
       } else {
-        curBadge.textContent = 'Kal Hlan';
+        curBadge.textContent = 'Atu Umnak';
         curBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
       }
 
@@ -589,11 +697,11 @@
       if (!selectedPlanTitle) {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-slate-100 border-slate-200 text-slate-800 transition-colors';
         reminderIcon.textContent = '⏸️';
-        reminderTitle.textContent = 'December 5,12,19 Zaan Thum Chung';
-        reminderDesc.textContent = 'CCBC Mino Pawl Christmas Zaan Kan Vak Lai.';
-        stagePill.textContent = 'Hngak Rih';
+        reminderTitle.textContent = 'No Active Trip Plan';
+        reminderDesc.textContent = 'Waiting for driver to create or start a trip plan.';
+        stagePill.textContent = 'IDLE';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800 shrink-0';
-        badge.textContent = 'Hngak Rih';
+        badge.textContent = 'IDLE';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-300 text-slate-900 shrink-0';
       } else if (!isViewingLivePlan) {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-blue-50 border-blue-200 text-blue-950 transition-colors';
@@ -607,11 +715,11 @@
       } else if (phase === 'end_trip') {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-purple-50 border-purple-300 text-purple-950 transition-colors';
         reminderIcon.textContent = '🏁';
-        reminderTitle.textContent = 'Tu Zaan Zaanvah Nak';
-        reminderDesc.textContent = 'CCBC chungtel vialte nan cungah kan i lawm. Bye...';
-        stagePill.textContent = 'Kan Ngol Cang';
+        reminderTitle.textContent = 'Tuzaan Zaanvah Nak Kan Ngol Cang.';
+        reminderDesc.textContent = 'CCBC chungtel nan dihlak cungah Chrisrmas lawmhnak tlung ko seh, Kan i lawm';
+        stagePill.textContent = 'Bye Bye';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-purple-200 text-purple-950 shrink-0';
-        badge.textContent = 'Kan Ii Lim';
+        badge.textContent = 'Mangtha Uh';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-purple-600 text-white shrink-0';
       } else if (phase === 'coming' || phase === 'arrived' || phase === 'serving' || phase === 'done') {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-emerald-50 border-emerald-400 text-emerald-950 transition-colors';
@@ -620,25 +728,25 @@
         reminderDesc.textContent = activeHouse
           ? `${mainCardTitle}: ${activeHouse.house_name}${nextHouse ? ` • Next: ${nextHouse.house_name}` : ''}`
           : 'Driver is actively on the route.';
-        stagePill.textContent = 'Kan Thawk Cang';
+        stagePill.textContent = 'Kan thawk cng';
         stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-950 shrink-0';
-        badge.textContent = phase === 'coming' ? `Lampi Kal Lio Si (${eta}m)` : (phase === 'arrived' ? 'Inn Kan Phan' : (phase === 'serving' ? 'Thlacam Lio Si' : 'Kan I Lim '));
+        badge.textContent = phase === 'coming' ? `Kan kal lio (${eta}m)` : (phase === 'arrived' ? 'Kan phan cang' : (phase === 'serving' ? 'Thlacam lio si' : 'Kan i lim'));
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-white shrink-0';
       } else {
         reminderCard.className = 'rounded-3xl p-4 shadow-sm border-2 bg-amber-50 border-amber-300 text-amber-950 transition-colors';
         reminderIcon.textContent = '🚦';
-        reminderTitle.textContent = 'Christmas Zaanvah Nak ';
+        reminderTitle.textContent = 'Christmas Zaanvah Nak';
         reminderDesc.textContent = secondHouse
-          ? `${secondHouse.house_name} — Nan Mah Inn In Zaanvah Nak Kan Thawk Lai`
-          : 'Nan Mah Inn In Zaanvah Nak Kan Thawk Lai';
-        stagePill.textContent = 'Kan Thawk Rih Lo';
-        stagePill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950 shrink-0';
-        badge.textContent = 'Kan Tawk Rih Lo';
+          ? `${secondHouse.house_name}:- Nan mah Inn in kan tawhk lai`
+          : 'Nan mah Inn in kan thawk lai';
+        stagePill.textContent = 'Timh si cang';
+        stagePill.className = 'px-2.5 py-1 rounded-full text-[12px] font-extrabold bg-amber-200 text-amber-950 shrink-0';
+        badge.textContent = 'Timh si cang';
         badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 shrink-0';
       }
 
       const rawAnn = (currentTripState?.latest_notification || '').trim();
-      const announcementMsg = rawAnn || 'Mah ka zawn ah hin zaanvah lio thil sining Thawngthanhnak si te lai..';
+      const announcementMsg = rawAnn || 'Kan um kal ning pawl ka hin kan rak langter te lai.';
       document.getElementById('customerAnnouncementText').textContent = announcementMsg;
       document.getElementById('noticeTabAnnouncement').textContent = announcementMsg;
 
@@ -647,7 +755,17 @@
         const ts = new Date(n.created_at).getTime();
         return ts > clearedAfter;
       });
-      renderNotifications(visibleNotifs);
+
+      // Only show driver replies on the SMS tab; never show customer SMS publicly
+      const driverRepliesOnly = visibleNotifs.filter(n =>
+        (n.message || '').startsWith('[DRIVER_REPLY]')
+      );
+      const routeNotifs = visibleNotifs.filter(n =>
+        !(n.message || '').startsWith('[CUSTOMER_SMS]') && !(n.message || '').startsWith('[DRIVER_REPLY]')
+      );
+
+      renderPublicSms(driverRepliesOnly);
+      renderNotifications(routeNotifs);
 
       const pendingItems = [];
       const completedItems = [];
@@ -677,7 +795,7 @@
               </div>
             `;
           }).join('')
-        : '<p class="text-xs text-slate-400">Kal Nak Ding Inn Tial Mi Kn Chia Rih Lo </p>';
+        : '<p class="text-xs text-slate-400">No pending houses remaining.</p>';
 
       document.getElementById('completedCountBadge').textContent = completedItems.length;
       const completedContainer = document.getElementById('completedHousesList');
@@ -688,10 +806,10 @@
                 <p class="font-extrabold text-xs sm:text-sm text-purple-950 truncate">${i + 1}. ${stop.house_name}</p>
                 <p class="text-[11px] text-purple-700/80 truncate">${stop.address}</p>
               </div>
-              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-600 text-white shrink-0">Kan lim cnag</span>
+              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-600 text-white shrink-0"> Kan kal cang</span>
             </div>
           `).join('')
-        : '<p class="text-xs text-slate-400">Inn A Um Rih Lo.</p>';
+        : '<p class="text-xs text-slate-400">No completed houses yet.</p>';
 
       if (map && currentTripState?.lat && currentTripState?.lng) {
         const coords = [currentTripState.lat, currentTripState.lng];
@@ -722,7 +840,7 @@
 
       const container = document.getElementById('stopsList');
       if (!planStops.length) {
-        container.innerHTML = `<p class="text-sm text-slate-400">${selectedPlanTitle ? `No houses added to "${selectedPlanTitle}" yet.` : 'Kal Nak Ding Inn Pawl Kan Tial Mi Kan Chia Rih Lo'}</p>`;
+        container.innerHTML = `<p class="text-sm text-slate-400">${selectedPlanTitle ? `No houses added to "${selectedPlanTitle}" yet.` : 'No active trip plan.'}</p>`;
         return;
       }
 
@@ -746,10 +864,30 @@
       }).join('');
     }
 
+    function renderPublicSms(items) {
+      const list = document.getElementById('publicSmsList');
+      if (!items.length) {
+        list.innerHTML = '<p class="text-xs text-slate-400">No replies from the driver yet.</p>';
+        return;
+      }
+      list.innerHTML = items.map(n => {
+        const clean = (n.message || '').replace(/^\[DRIVER_REPLY\]\s*/, '');
+        return `
+          <div class="p-3 rounded-2xl border bg-blue-50 border-blue-200 text-blue-950 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white">🚐 DRIVER</span>
+              <span class="text-[11px] text-slate-400">${new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold leading-snug">${clean}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderNotifications(items) {
       const list = document.getElementById('notificationList');
       if (!items.length) {
-        list.innerHTML = '<p class="text-sm text-slate-400">No notifications yet.</p>';
+        list.innerHTML = '<p class="text-sm text-slate-400">Theihternak ca kuat um rih lo.</p>';
         return;
       }
       list.innerHTML = items.map(n => `
@@ -763,7 +901,7 @@
     async function loadInitialData() {
       const { data: state } = await db.from('trip_state').select('*').eq('id', 1).single();
       const { data: stops } = await db.from('stops').select('*').order('stop_order', { ascending: true });
-      const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(20);
+      const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(30);
       currentTripState = state;
       allDbStops = stops || [];
       allNotifications = notifs || [];
@@ -782,7 +920,7 @@
           renderAll();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, async () => {
-          const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(20);
+          const { data: notifs } = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(30);
           allNotifications = notifs || [];
           renderAll();
         })
