@@ -392,7 +392,7 @@
     }
 
     function getDriverCardTitle() {
-      if (currentPhase === 'before_leaving') return 'Chrisrmas Zaanvah Dingmi Cu';
+      if (currentPhase === 'before_leaving') return 'Christmas Zaanvah Dingmi Cu';
       if (currentPhase === 'arrived') return 'Nan Inn Kan Phan Cang';
       if (currentPhase === 'serving') return 'Thlacam, Pumhnak Kan Tuah Lio';
       if (currentPhase === 'done' || currentPhase === 'end_trip') return 'Kan Lim Cang';
@@ -892,8 +892,8 @@
       const secondHouseName = cachedStops[1]?.house_name;
       await syncStateToDb(
         secondHouseName
-          ? `🚦 ${secondHouseName} — We will start in your house`
-          : `🚦 We will start in your house (${title})`
+          ? `🚦 ${secondHouseName} — Nan mah Inn in kan thawk lai`
+          : `🚦 Nan mah Inn in kan thawk lai  (${title})`
       );
       switchTab('home');
     }
